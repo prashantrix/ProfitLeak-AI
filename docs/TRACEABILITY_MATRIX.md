@@ -14,4 +14,35 @@
 | Accept one format and freeze P0 scope | [ADR-0001](decisions/0001-synthetic-mvp.md#decision) | T01.3 | S1 approval and S2 boundaries | [Checks](evidence/T01.3.md) | PASS |
 | Define fee availability, unsupported claims and demo goals | [Rule boundaries](decisions/0001-synthetic-mvp.md#fee-rules-and-financial-boundaries) | T01.3 | S3 financial review, S4 timing and S5 records | [Checks](evidence/T01.3.md) | PASS |
 
-FR-001 through FR-018 remain NOT_STARTED. Research establishes no functional test results.
+| Specify testable P0 criteria and release targets | [SRS](SRS.md) | T02.1 | Q1 scope, Q2 cases, Q3 mapping, Q4 targets, Q5 records | [Checks](evidence/T02.1.md) | PASS |
+
+## Product acceptance coverage
+
+Each row points to planned checks in the [SRS](SRS.md). Implementation status is independent of the T02.1 documentation gate. Record actual test evidence as each delivery task completes.
+
+| Requirement | Priority | Planned delivery or verification | Checks | Runtime evidence | Implementation |
+| --- | --- | --- | --- | --- | --- |
+| [FR-001](SRS.md#fr-001--authentication-and-organization-membership-p0) | P0 | T06.2, T06.3, T10.1 | AC-001A, AC-001B | NOT RUN | NOT_STARTED |
+| [FR-002](SRS.md#fr-002--import-orders-p0) | P0 | T07.2, T07.4 | AC-002A, AC-002B | NOT RUN | NOT_STARTED |
+| [FR-003](SRS.md#fr-003--import-settlement-entries-p0) | P0 | T07.2, T07.4 | AC-003A, AC-003B | NOT RUN | NOT_STARTED |
+| [FR-004](SRS.md#fr-004--import-bank-transactions-p0) | P0 | T07.2, T07.4 | AC-004A, AC-004B | NOT RUN | NOT_STARTED |
+| [FR-005](SRS.md#fr-005--validate-uploads-p0) | P0 | T07.1, T07.2, T12.2 | AC-005A, AC-005B | NOT RUN | NOT_STARTED |
+| [FR-006](SRS.md#fr-006--map-columns-p0) | P0 | T07.3, T10.2 | AC-006A, AC-006B | NOT RUN | NOT_STARTED |
+| [FR-007](SRS.md#fr-007--normalize-records-p0) | P0 | T07.4 | AC-007A, AC-007B | NOT RUN | NOT_STARTED |
+| [FR-008](SRS.md#fr-008--reconcile-transactions-p0) | P0 | T08.2, T08.3, T08.4, T08.7 | AC-008A, AC-008B | NOT RUN | NOT_STARTED |
+| [FR-009](SRS.md#fr-009--detect-missing-settlements-p0) | P0 | T08.6 | AC-009A, AC-009B | NOT RUN | NOT_STARTED |
+| [FR-010](SRS.md#fr-010--detect-duplicate-deductions-p0) | P0 | T08.6, T08.7 | AC-010A, AC-010B | NOT RUN | NOT_STARTED |
+| [FR-011](SRS.md#fr-011--detect-amount-discrepancies-p0) | P0 | T08.5, T08.6 | AC-011A, AC-011B | NOT RUN | NOT_STARTED |
+| [FR-012](SRS.md#fr-012--evidence-lineage-p0) | P0 | T08.7, T10.4 | AC-012A, AC-012B | NOT RUN | NOT_STARTED |
+| [FR-013](SRS.md#fr-013--ai-investigation-p0) | P0 | T09.1, T09.2, T09.3, T10.5 | AC-013A, AC-013B | NOT RUN | NOT_STARTED |
+| [FR-014](SRS.md#fr-014--dashboard-p0) | P0 | T10.3 | AC-014A, AC-014B | NOT RUN | NOT_STARTED |
+| [FR-015](SRS.md#fr-015--excel-export-p0) | P0 | T11.1 | AC-015A, AC-015B | NOT RUN | NOT_STARTED |
+| [FR-016](SRS.md#fr-016--recovery-recommendations-and-drafts-p1-deferred) | P1 deferred | T11.3 | AC-016A, AC-016B | NOT RUN | NOT_STARTED |
+| [FR-017](SRS.md#fr-017--audit-history-p0) | P0 | T05.4, T06.3, T08.7, T11.2 | AC-017A, AC-017B | NOT RUN | NOT_STARTED |
+| [FR-018](SRS.md#fr-018--data-deletion-p0) | P0 | T11.2 | AC-018A, AC-018B | NOT RUN | NOT_STARTED |
+| [NFR-001](SRS.md#nonfunctional-acceptance-targets) | Release target | T08.7, T12.1 | Financial integrity | NOT RUN | NOT_STARTED |
+| [NFR-002](SRS.md#nonfunctional-acceptance-targets) | Release target | T08.8 | Detection quality | NOT RUN | NOT_STARTED |
+| [NFR-003](SRS.md#nonfunctional-acceptance-targets) | Release target | T08.8, T12.3 | Performance | NOT RUN | NOT_STARTED |
+| [NFR-004](SRS.md#nonfunctional-acceptance-targets) | Release target | T12.2 | Security and privacy | NOT RUN | NOT_STARTED |
+| [NFR-005](SRS.md#nonfunctional-acceptance-targets) | Release target | T12.3 | Usability and accessibility | NOT RUN | NOT_STARTED |
+| [NFR-006](SRS.md#nonfunctional-acceptance-targets) | Release target | T12.1, T13.3 | Reliability and recovery | NOT RUN | NOT_STARTED |
