@@ -27,6 +27,11 @@ logs/
 !/datasets/synthetic/
 !/datasets/synthetic/**/*.csv
 !/datasets/synthetic/**/*.xlsx
+# Only the four reviewed SYNTHETIC golden inputs
+!/tests/fixtures/golden/orders.csv
+!/tests/fixtures/golden/settlements.csv
+!/tests/fixtures/golden/bank_transactions.csv
+!/tests/fixtures/golden/fee_rate_card.csv
 
 # Local tooling and builds
 .venv/

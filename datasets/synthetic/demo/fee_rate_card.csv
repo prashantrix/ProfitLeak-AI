@@ -1,0 +1,4 @@
+category,effective_from,effective_to,commission_percent,shipping_fee
+SYNTHETIC-Home,2026-01-01,2026-09-01,10.00,25.00
+SYNTHETIC-Home,2026-09-01,2027-01-01,12.00,25.00
+SYNTHETIC-Books,2026-01-01,2027-01-01,7.50,15.00

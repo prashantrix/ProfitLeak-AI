@@ -1,5 +1,19 @@
 # Traceability
 
+## December sprint · SYNTHETIC
+
+| Requirement | Design | Task | Test | Evidence | Status |
+| --- | --- | --- | --- | --- | --- |
+| Reproducible seed, schema, counts and heldout warning | [Generator](../scripts/generate_synthetic_data.py) | D01 | test_published_and_reproducible, test_seed | [Checks](evidence/D01.md) | PASS |
+| Independent REC-001, REC-002, REC-006 and controls | [Verifier](../scripts/verify_synthetic_data.py) | D01 | Recompute labels and reject mutated inputs and labels | [Checks](evidence/D01.md) | PASS |
+| Exact amounts and payout conservation | [pytest](../tests/test_synthetic_data.py) | D01 | test_payouts_and_amounts, test_no_float | [Checks](evidence/D01.md) | PASS |
+| Hand-calculated 12 items and bank controls | [Golden calculations](../tests/fixtures/golden/golden.md) | D01 | test_golden | [Checks](evidence/D01.md) | PASS |
+| 10,000-order CLI generation | [Generator](../scripts/generate_synthetic_data.py) | D01 | test_scale | [Checks](evidence/D01.md) | PASS |
+
+D01 validates fixtures only. D02 has no implementation results.
+
+## Historical traceability
+
 | Requirement | Design reference | Task | Test | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | Preserve workspace and initialize Git without application code | AGENTS.md §§1, 4, 12 | T00.1 | A original hash, B layout, D Git inventory | [Checks](evidence/T00.1.md) | PASS |

@@ -1,5 +1,18 @@
 # Progress
 
+## December sprint · SYNTHETIC
+
+AGENTS.md v2.0 replaces the historical gates below. Use the D-series tasks for current progress.
+
+| Task | Prerequisite | State | Evidence |
+| --- | --- | --- | --- |
+| D01 SynthMart India generator and hand-calculated fixture | Approved v2.0 scope | PASS | [16 pytest cases and independent verifier](evidence/D01.md) |
+| D02 Matching engine and golden checks | D01 | NOT_STARTED | None |
+
+D02 is next eligible and awaits separate authorization. Do not tune against heldout.
+
+## Historical progress
+
 | Task | Prerequisite | State | Evidence |
 | --- | --- | --- | --- |
 | T00.1 Project initialization | None | PASS | [Checks](evidence/T00.1.md) |

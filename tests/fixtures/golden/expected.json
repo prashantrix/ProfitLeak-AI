@@ -1,0 +1,39 @@
+{
+  "notice": "SYNTHETIC SynthMart India, hand-calculated, INR",
+  "RULES_VERSION": "synthetic-1",
+  "coverage_start": "2026-08-01", "coverage_end": "2026-11-01", "as_of": "2026-12-15",
+  "amount_tolerance": "1.00", "return_allowance": "20.00",
+  "columns": ["expected_amount","actual_amount","delta"],
+  "items": {
+    "G01": ["170.00",null,null],
+    "G02": ["170.00","165.00","5.00"],
+    "G03": ["190.00","170.00","20.00"],
+    "G04": [null,null,null],
+    "G05": ["170.00",null,null],
+    "G06": ["120.00","120.00","0.00"],
+    "G07": ["170.00","170.00","0.00"],
+    "G08": ["170.00","169.00","1.00"],
+    "G09": [null,"175.00",null],
+    "G10": ["170.00","173.00","-3.00"],
+    "G11": ["170.04","170.04","0.00"],
+    "G12": ["260.00","260.00","0.00"]
+  },
+  "anomalies": [
+    {"rule_id":"REC-001","rule_version":"synthetic-1","order_item_id":"G01","expected_amount":"170.00","actual_amount":null,"delta":null,"reason":"Covered, overdue and no SALE."},
+    {"rule_id":"REC-002","rule_version":"synthetic-1","order_item_id":"G02","expected_amount":"170.00","actual_amount":"165.00","delta":"5.00","reason":"Commission exceeds card by 5.00."},
+    {"rule_id":"REC-006","rule_version":"synthetic-1","order_item_id":"G03","return_id":"R3","expected_amount":"190.00","actual_amount":"170.00","delta":"20.00","reason":"E08 and E09 charge R3 twice."}
+  ],
+  "controls": [
+    {"type":"pending","order_item_id":"G04","reason":"Not delivered."},
+    {"type":"outside_coverage","order_item_id":"G05","reason":"November delivery outside the statement."},
+    {"type":"two_returns","order_item_id":"G06","return_ids":["R6A","R6B"],"reason":"One permitted charge per distinct refund."},
+    {"type":"export_repeat","order_item_id":"G07","entry_id":"E18","reason":"Same posting exported twice."},
+    {"type":"within_tolerance","order_item_id":"G08","reason":"Exactly at tolerance."},
+    {"type":"unknown_category","order_item_id":"G09","expected_amount":null,"reason":"No independent rate."},
+    {"type":"overpayment","order_item_id":"G10","expected_amount":"170.00","actual_amount":"173.00","delta":"-3.00","reason":"Above expected, no leakage."},
+    {"type":"split_credit","payout_id":"SYNTHETIC-P1","reason":"B1 and B2 fully cover P1."},
+    {"type":"delayed_credit","payout_id":"SYNTHETIC-P2","reason":"B3 fully covers P2 five days later."}
+  ],
+  "payouts": {"SYNTHETIC-P1":"625.00","SYNTHETIC-P2":"517.00","SYNTHETIC-P3":"430.04"},
+  "bank_total":"1572.04", "known_positive_anomaly_delta":"25.00"
+}
