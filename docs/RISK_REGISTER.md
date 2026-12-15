@@ -7,3 +7,4 @@
 | R03 | A stale PASS lets dependent work proceed without proof | High | Possible | Project owner | Recheck prerequisites against the identified revision and review before merge. | [T00.2 baseline](evidence/T00.2.md) | Manual review can miss later drift. |
 | R04 | Rule changes alter historical totals | High | Possible | Project owner | Version rules and retain snapshots and regression fixtures. | Pending T08.2 and T08.5 | No financial engine exists to verify yet. |
 | R05 | Vendor claims or stale guidance drive scope | High | Possible | Project owner | Label sources and test contrary examples with sellers. | [T01.1 review](evidence/T01.1.md) | No direct validation of exports, demand or competitor performance. |
+| R06 | Synthetic cases omit real seller exceptions | High | Likely | Project owner | Label all scenarios synthetic and validate real coverage before marketplace claims. | [T01.2 gaps](research/T01.2.md) | No authorized samples or interviews available. |

@@ -9,5 +9,7 @@
 | Supply reusable decision and verification records | AGENTS.md §§11, 13 | T00.2 | G3 templates | [Checks](evidence/T00.2.md) | PASS |
 | Define segment and interview questions | [Interview guide](research/T01.1-interview.md) | T01.1 | R1 screening and questions | [Checks](evidence/T01.1.md) | PASS |
 | Separate workflow and competitor evidence from hypotheses | [Feasibility](research/T01.1.md) | T01.1 | R2 sources, R3 safeguards, R4 links | [Checks](evidence/T01.1.md) | PASS |
+| Record unavailable inputs and rule limitations | [Provenance](research/T01.2.md) | T01.2 | P1 inventory and P2 sources | [Checks](evidence/T01.2.md) | PASS |
+| Scope synthetic fallback | [Coverage](research/T01.2.md#proposed-synthetic-fallback) | T01.2 | P3 cases and P4 records | [Checks](evidence/T01.2.md) | PASS |
 
 FR-001 through FR-018 remain NOT_STARTED. Research establishes no functional test results.

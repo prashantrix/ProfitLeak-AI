@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 2026-12-15 · [T01.2](evidence/T01.2.md) — Recorded unavailable samples, interview shortfall, public rule limits and proposed synthetic coverage.
+
 - 2026-12-15 · [T01.1](evidence/T01.1.md) — Added seller workflow research, a draft interview guide and project skill preferences.
 
 - 2026-12-15 · [T00.2](evidence/T00.2.md) — Documented governance and baseline inventory, added decision and evidence templates, and excluded standalone Python bytecode.
