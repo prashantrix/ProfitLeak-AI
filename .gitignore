@@ -1,0 +1,37 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.envrc
+secrets/
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+
+# Private data, generated files and database copies
+private/
+uploads/
+quarantine/
+exports/
+backups/
+logs/
+*.log
+*.bak
+*.mdf
+*.ldf
+*.csv
+*.xls*
+/datasets/*
+!/datasets/synthetic/
+!/datasets/synthetic/**/*.csv
+!/datasets/synthetic/**/*.xlsx
+
+# Local tooling and builds
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+coverage/
