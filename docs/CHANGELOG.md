@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 2026-12-15 · [T02.2](evidence/T02.2.md) — Defined [SYN-INR-v1](DATA_DICTIONARY.md) and [hand-calculated scenarios](WORKED_EXAMPLES.md) for item, payout and bank checks.
+
 - 2026-12-15 · [T02.1](evidence/T02.1.md) — Specified [functional acceptance cases and release targets](SRS.md) and mapped them to planned delivery tasks.
 
 - 2026-12-15 · [T01.3](evidence/T01.3.md) — Accepted [ADR-0001](decisions/0001-synthetic-mvp.md) for one synthetic INR format, fictional fee rules, exclusions and demo goals.

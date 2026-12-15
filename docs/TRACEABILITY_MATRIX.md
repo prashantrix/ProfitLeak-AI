@@ -13,8 +13,9 @@
 | Scope synthetic fallback | [Coverage](research/T01.2.md#proposed-synthetic-fallback) | T01.2 | P3 cases and P4 records | [Checks](evidence/T01.2.md) | PASS |
 | Accept one format and freeze P0 scope | [ADR-0001](decisions/0001-synthetic-mvp.md#decision) | T01.3 | S1 approval and S2 boundaries | [Checks](evidence/T01.3.md) | PASS |
 | Define fee availability, unsupported claims and demo goals | [Rule boundaries](decisions/0001-synthetic-mvp.md#fee-rules-and-financial-boundaries) | T01.3 | S3 financial review, S4 timing and S5 records | [Checks](evidence/T01.3.md) | PASS |
-
 | Specify testable P0 criteria and release targets | [SRS](SRS.md) | T02.1 | Q1 scope, Q2 cases, Q3 mapping, Q4 targets, Q5 records | [Checks](evidence/T02.1.md) | PASS |
+| Define signed INR amounts, identities, dates and unknowns for FR-002–FR-012 | [Dictionary](DATA_DICTIONARY.md) | T02.2 | D1 fields and D4 deadlines | [Checks](evidence/T02.2.md) | PASS |
+| Demonstrate item and payout reconciliation for FR-008–FR-014 | [Examples](WORKED_EXAMPLES.md) | T02.2 | D2 items, D3 payouts, D5 precision, D6 records | [Checks](evidence/T02.2.md) | PASS |
 
 ## Product acceptance coverage
 
