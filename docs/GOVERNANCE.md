@@ -16,6 +16,8 @@ The [recheck](evidence/T00.2.md) found no application, migrations, data fixtures
 
 ## One task at a time
 
+Use Caveman for project work. For coding tasks also use ECC and Ponytail. Use the Find Skills Package only when no available skill fits the task. Skill discovery does not authorize installation.
+
 1. Read the specification, progress, relevant decisions, risks and prior evidence. Inspect Git and rerun the prerequisite checks against the relevant revision. Record any differences. A failed or unverified prerequisite blocks dependent work.
 2. State the authorized task, owner, acceptance criteria, affected files, dependencies and risks. Branch from verified `develop` into `feature/<task>` or `fix/<issue>`. Preserve unrelated work.
 3. Make the smallest change and test it. Record actual results using the [evidence template](evidence/TEMPLATE.md). Review the diff for financial impact and sensitive content. Keep customer records and credentials out of Git and synced folders. Only allow reviewed synthetic or explicitly approved non-sensitive datasets.
