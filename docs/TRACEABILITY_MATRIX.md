@@ -15,6 +15,8 @@
 | Signed bank controls, idempotence and detection accuracy | [Evaluator](../scripts/evaluate_engine.py) | D02 | test_golden, test_bank_reference, test_demo_rerun, demo, scale and heldout | [Results](evidence/D02.md) | PASS |
 | FR-010 / AC-010A–D verified return, tolerance, replay, unverified debit evidence and overlap | [Returns](../engine/returns.py) | D03 | test_return_boundaries, test_repeated_debit, test_unverified_returns, test_return_config_full_and_overlap | [Checks](evidence/D03.md) | PASS |
 | Exact three-rule golden results, separate totals, demo and fresh heldout2 | [Evaluator](../scripts/evaluate_engine.py) | D03 | test_golden, test_demo_labels_and_controls, test_demo_rerun and final heldout2 evaluation | [Evaluation](evidence/D03.md) | PASS |
+| CSV loading, strict validation messages, whitespace, unmatched keys and source lineage | [Policy](DATA_DICTIONARY.md#current-synthetic-1-csv-loading-policy) | D04 | [Perturbation suite](../tests/test_robustness.py), test_invalid_value_blocks_run, test_quarantine | [Outcomes](evidence/D04.md) | PASS |
+| Exact export regression and 10,000-order variance | [Benchmark](../scripts/benchmark_engine.py) | D04 | test_complete_export_bytes and five fresh processes | [Measurements](evidence/D04.md) | PASS |
 
 The owner assigned D03 to the remaining engine scope in the original D02 schedule.
 All three rules met the golden condition before December 20. The UI remains unstarted.

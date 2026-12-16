@@ -4,6 +4,30 @@
 
 This is the logical contract for the [SRS](SRS.md) under [ADR-0001](decisions/0001-synthetic-mvp.md). The three inputs are orders, settlement entries and bank transactions. CSV and XLSX use the same meanings after confirmed mapping. Names below describe canonical values, not mandatory source headers or database columns. See the [worked examples](WORKED_EXAMPLES.md).
 
+## Current synthetic-1 CSV loading policy
+
+The engine accepts UTF-8 with or without a BOM, LF or CRLF, up to 20 MiB,
+100,000 data rows and 200 columns per file. Row 1 is the header. Use a single
+line per record and unique headers. Required column names must match exactly.
+Column order is flexible. Extra columns are ignored. Repeated posting IDs are
+compared using all canonical fields after normalization. Conflicts remain
+quarantined. Posting and bank rows are processed in ID order, retaining their
+original CSV row numbers and input hashes for evidence.
+
+Trim surrounding whitespace on IDs, references, category and enums, including
+currency. Keep internal characters and case. Never use fuzzy matching.
+Reject wrong-case enums because changing case could hide an incorrect source
+mapping. Use exact INR, ISO YYYY-MM-DD calendar dates and plain decimals
+with at most two fractional digits. Prefix negatives with a minus sign.
+Remove thousands separators, currency symbols and parentheses before import.
+
+Call `engine.validation_errors(files)` with a filename-to-bytes mapping for a
+plain list of blocking CSV diagnostics. Structural errors stop parsing that
+file. Validly shaped files report all invalid cell locations. Reconciliation
+raises `engine.CSVValidationError` for a blocking CSV error before publishing
+any result. Quarantined missing or conflicting identities stay in the run
+summary. Unknown order references remain in `unmatched_entry_ids`.
+
 ## Current synthetic-1 return contract
 
 For the December fixtures this section takes precedence over the legacy field names below.

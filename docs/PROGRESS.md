@@ -9,6 +9,12 @@ AGENTS.md v2.0 replaces the historical gates below. Use the D-series tasks for c
 | D01 SynthMart India generator and hand-calculated fixture | Approved v2.0 scope | PASS | [16 pytest cases and independent verifier](evidence/D01.md) |
 | D02 Engine core, REC-001 and REC-002 | D01 | PASS | [41 tests, demo, scale and single heldout run](evidence/D02.md) |
 | D03 REC-006, three-rule totals and heldout2 (owner task ID) | D02 core | PASS | [Full golden comparison, 74 tests and single fresh evaluation](evidence/D03.md) |
+| D04 Input robustness and benchmark variance (owner task ID) | D03 engine | PASS | [Perturbations, four export hashes and five benchmark samples](evidence/D04.md) |
+
+The D04 loader rejects invalid financial formats before reconciliation and
+exposes blocking errors as a list. The four original exports retain their exact
+bytes. No detector, UI, AI or Excel changes. D04 used historical held-out files
+only to compare output hashes, without tuning or fresh accuracy claims.
 
 This owner-assigned D03 completes the engine scope originally under D02 in AGENTS.md v2.0.
 All three rules passed the full golden comparison on December 16, ahead of the December 20

@@ -21,6 +21,26 @@ COLUMNS = {
 KEY = {ORDERS: "order_item_id", LEDGER: "entry_id", BANK: "txn_id"}
 DELIVERED = {"DELIVERED", "RETURNED_FULL", "RETURNED_PARTIAL"}
 TYPES = {"SALE", "COMMISSION_FEE", "SHIPPING_FEE", "REFUND", "RETURN_DEDUCTION"}
+TRIM = {"reference", "category", "status", "entry_type", "currency"}
+ENUMS = {"status": DELIVERED | {"PENDING", "CANCELLED"}, "entry_type": TYPES, "currency": {"INR"}}
+AMOUNTS = {"item_proceeds", "amount", "commission_percent", "shipping_fee"}
+DATES = {"order_date", "delivery_date", "settlement_date", "txn_date", "effective_from", "effective_to"}
+
+
+class CSVValidationError(ValueError):
+    """Blocking file errors. Each message can be displayed independently."""
+
+    def __init__(self, messages):
+        self.messages = messages
+        super().__init__("\n".join(messages))
+
+
+def message(name, row, column, fix):
+    return f"{name}, row {row}, column {column}: {fix}"
+
+
+def reject(name, row, column, fix):
+    raise CSVValidationError([message(name, row, column, fix)])
 
 
 def money(text):
@@ -39,67 +59,101 @@ def day(text):
 
 
 def parse(name, raw):
-    if not raw or len(raw) > 20 * 1024 * 1024 or b"\0" in raw:
-        raise ValueError(f"{name} empty, oversized or binary")
+    if not raw:
+        reject(name, 1, "header", "empty file. Supply a CSV header and data rows.")
+    if len(raw) > 20 * 1024 * 1024 or b"\0" in raw:
+        reject(name, 1, "file", "Supply UTF-8 CSV without binary content, at most 20 MiB.")
+    required = COLUMNS[name].split()
+    number = 1
+    header = []
     try:
         text = raw.decode("utf-8-sig")
         reader = csv.reader(StringIO(text, newline=""), strict=True)
         header = next(reader, [])
-        if sorted(header) != sorted(COLUMNS[name].split()):
-            raise ValueError(f"{name} requires the canonical columns")
-        n = 0
-        for n, row in enumerate(reader, 1):
-            if n > 100_000 or len(row) != len(header) or reader.line_num != n + 1:
-                raise ValueError(f"{name} invalid record layout or row limit")
-        if not n:
-            raise ValueError(f"{name} has no records")
-        frame = pd.read_csv(StringIO(text), dtype=str, na_filter=False, skip_blank_lines=False)
-        if len(frame) != n:
-            raise ValueError(f"{name} record count mismatch")
-    except (UnicodeError, csv.Error, pd.errors.ParserError):
-        raise ValueError(f"{name} malformed UTF-8 CSV") from None
-    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    return frame.to_dict("records"), lines
+        if not header or len(header) > 200 or reader.line_num != 1:
+            reject(name, 1, "header", "Supply one header line with 1 to 200 columns.")
+        for label, count in Counter(header).items():
+            if count > 1:
+                column = label if label in required else header.index(label) + 1
+                reject(name, 1, column, "Remove the duplicate header or rename the extra column.")
+        for field in required:
+            if field not in header:
+                reject(name, 1, field, f"Supply the required column {field}.")
+        for number, row in enumerate(reader, 2):
+            if number > 100_001:
+                reject(name, number, "record", "Limit the file to 100,000 data rows.")
+            if len(row) != len(header) or reader.line_num != number:
+                col = header[len(row)] if len(row) < len(header) else "record"
+                reject(name, number, col if col in required else "record",
+                       f"Supply a complete single-line record with {len(header)} fields. "
+                       "Remove thousands separators from decimal amounts.")
+        if number == 1:
+            reject(name, 2, "record", "Header has no records. Supply at least one data row.")
+        frame = pd.read_csv(StringIO(text), dtype=str, na_filter=False, skip_blank_lines=False,
+                            usecols=required)
+        if len(frame) != number - 1:
+            reject(name, number, "record", "Row count mismatch. Re-export complete CSV records.")
+    except UnicodeError as exc:
+        reject(name, raw.count(b"\n", 0, exc.start) + 1, "record", "Save the file as UTF-8 CSV.")
+    except csv.Error:
+        reject(name, number + 1 if header else 1, "record",
+               "Fix CSV quoting and supply a complete single-line record.")
+    except pd.errors.ParserError:
+        reject(name, number, "record", "Re-export complete CSV records with valid quoting.")
+    records = frame[required].to_dict("records")
+    errors = []
+    for i, record in enumerate(records, 2):
+        for field, value in record.items():
+            if field.endswith("_id") or field in TRIM:
+                record[field] = value.strip()
+        for column, fix in cell_errors(record):
+            errors.append(message(name, i, column, fix))
+    if errors:
+        raise CSVValidationError(errors)
+    return records
 
 
-def validate(name, r):
-    if name != CARD and r["currency"] != "INR":
-        raise ValueError("non-INR currency")
-    for key, value in r.items():
-        if key not in {"delivery_date", "return_id", "narration"} and (
-            not value or value != value.strip()
-        ):
-            raise ValueError(f"invalid {key}")
-    if name == ORDERS:
-        placed = day(r["order_date"])
-        if r["status"] not in DELIVERED | {"PENDING", "CANCELLED"} or money(r["item_proceeds"]) < 0:
-            raise ValueError("invalid status or proceeds")
-        if r["delivery_date"] or r["status"] in DELIVERED:
-            delivered = day(r["delivery_date"])
-            if delivered < placed or delivered > date.max.replace(day=17):
-                raise ValueError("invalid delivery date")
-    elif name == CARD:
-        if (day(r["effective_from"]) >= day(r["effective_to"])
-                or not 0 <= money(r["commission_percent"]) <= 100 or money(r["shipping_fee"]) < 0):
-            raise ValueError("invalid rate card")
-    elif name == BANK:
-        day(r["txn_date"])
-        money(r["amount"])
-    else:
-        day(r["settlement_date"])
-        money(r["amount"])
-        if r["entry_type"] not in TYPES:
-            raise ValueError("unsupported posting")
+def cell_errors(r):
+    valid_dates = True
+    for column, value in r.items():
+        if column in ENUMS and value not in ENUMS[column]:
+            choices = ", ".join(sorted(ENUMS[column]))
+            yield column, f"Invalid value {ascii(value[:40])}. Use exactly one of {choices}."
+        if column in DATES:
+            if column == "delivery_date" and not value and r["status"] not in DELIVERED:
+                continue
+            try:
+                day(value)
+            except ValueError:
+                valid_dates = False
+                yield column, "Invalid or ambiguous date. Use a real date in YYYY-MM-DD format."
+        if column in AMOUNTS:
+            try:
+                amount = money(value)
+            except ValueError:
+                yield column, ("Use a plain decimal with up to two fractional digits, "
+                               "without separators, symbols or parentheses. Use - for negatives.")
+                continue
+            if column != "amount" and amount < 0:
+                yield column, "Supply a nonnegative value."
+            if column == "commission_percent" and amount > 100:
+                yield column, "Use a rate between 0 and 100."
+    if valid_dates and r.get("delivery_date") and not r["order_date"] <= r["delivery_date"] <= "9999-12-17":
+        yield "delivery_date", "Use a date on or after the order with room for the 14-day deadline."
+    if valid_dates and "effective_to" in r and r["effective_to"] <= r["effective_from"]:
+        yield "effective_to", "Use an end date after effective_from."
+    if "effective_from" in r and not r["category"]:
+        yield "category", "Supply a nonempty rate category."
 
 
 def load(name, raw, summary):
-    records, lines = parse(name, raw)
+    records = parse(name, raw)
     key = KEY.get(name)
     freq = Counter(r[key] for r in records) if key else {}
     first, conflicts = {}, set()
     if name == LEDGER:
-        for i, r in enumerate(records, 1):
-            if first.setdefault(r[key], lines[i]) != lines[i]:
+        for r in records:
+            if first.setdefault(r[key], r) != r:
                 conflicts.add(r[key])
     used, seen = [], set()
     counts = dict(loaded=len(records), used=0, duplicate_export=0, quarantined=0)
@@ -108,10 +162,10 @@ def load(name, raw, summary):
         try:
             if identity in conflicts or (name in (ORDERS, BANK) and freq[identity] > 1):
                 raise ValueError(f"conflicting {key}")
-            validate(name, r)
+            for field, value in r.items():
+                if not value and field not in {"delivery_date", "return_id", "narration"}:
+                    raise ValueError(f"Missing {field}. Supply the required key.")
         except ValueError as exc:
-            if name == CARD:
-                raise ValueError(f"invalid rate card row {i}") from None
             kind, reason = "quarantined", str(exc)
         else:
             if name != LEDGER or identity not in seen:
@@ -124,4 +178,18 @@ def load(name, raw, summary):
                                       order_item_id=r.get("order_item_id"), payout_id=r.get("payout_id")))
     counts["used"] = len(used)
     summary["counts"][name] = counts
+    if name in (LEDGER, BANK):
+        # Stable posting order for evidence and reason text. Preserve actual CSV positions.
+        used.sort(key=lambda row: row["fields"][key])
     return used
+
+
+def validation_errors(files: dict[str, bytes]) -> list[str]:
+    """Collect blocking CSV errors across files without running financial rules."""
+    errors = []
+    for name in COLUMNS:
+        try:
+            parse(name, files.get(name))
+        except CSVValidationError as exc:
+            errors.extend(exc.messages)
+    return errors

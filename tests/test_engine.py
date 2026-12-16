@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from engine import reconcile
+from engine import CSVValidationError, reconcile
 
 GOLD = Path("tests/fixtures/golden")
 DEMO = Path("datasets/synthetic/demo")
@@ -206,8 +206,18 @@ def test_conflict(files):
     (LEDGER, b"200.00", b"NaN"), (ORDERS, b"INR", b"USD"), (BANK, b"300.00", b"=3*100"),
     (ORDERS, b"2026-08-03", b"2026-02-30"), (LEDGER, b"200.00", b"1e10"),
 ])
-def test_quarantine(files, file, old, bad):
+def test_invalid_value_blocks_run(files, file, old, bad):
     files[file] = files[file].replace(old, bad, 1)
+    with pytest.raises(CSVValidationError) as exc:
+        run(files)
+    column = {b"USD": "currency", b"2026-02-30": "delivery_date"}.get(bad, "amount")
+    assert str(exc.value).startswith(f"{file}, row 2, column {column}:")
+    assert len(exc.value.messages) == 1
+
+
+@pytest.mark.parametrize("file,key", [(LEDGER, b"E01"), (ORDERS, b"O1"), (BANK, b"B1")])
+def test_quarantine(files, file, key):
+    files[file] = files[file].replace(key + b",", b",", 1)
     result = run(files)
     assert result.summary["counts"][file]["quarantined"] == 1
     for c in result.summary["counts"].values():
