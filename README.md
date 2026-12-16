@@ -2,7 +2,39 @@
 
 Find it. Investigate it. Recover it.
 
-ProfitLeak AI is a planned tool for comparing marketplace orders, settlement entries and bank deposits. Deterministic rules will calculate differences. AI explanations will require supporting evidence. No application or marketplace integration is available yet.
+ProfitLeak AI compares synthetic orders, settlement postings and bank credits using deterministic INR rules. The local Streamlit app lets you inspect candidate findings and their source rows.
+
+## Run the app
+
+From the repository root with Python 3.11, use a virtual environment. In PowerShell run
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-ui.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open [the local app](http://127.0.0.1:8501), keep **Demo dataset (SYNTHETIC)**
+selected and press **Run reconciliation**. Use the rule and evidence filters,
+then select a row or choose an ID in **Evidence for finding**. Use **Sort by**
+for exact numeric ordering. A dash means the amount is unknown.
+
+**Upload my files** accepts four synthetic UTF-8 CSVs, up to 20 MiB each.
+Use the [demo](datasets/synthetic/demo) as the format example for orders,
+settlements, bank transactions and the fee rate card. Check the
+[CSV policy](docs/DATA_DICTIONARY.md#current-synthetic-1-csv-loading-policy).
+Supply complete statements for the declared interval. The app cannot independently
+establish that a file contains every posting.
+
+The demo manifest fixes the coverage start and observation date. The end date is
+exclusive. The engine fixes eligibility at delivery plus seven days and allows
+seven more days for settlement. Tolerance and return allowance accept plain INR
+decimals. Changes clear previous results. Uploads are processed in memory and
+the widgets reset after each run attempt. Reattach the four files to rerun.
+Results stay in the current Streamlit session. Use **Clear results** when done.
+Keep this single-user demo local and use fictional data only.
+
+Run the UI tests with `python -B -m pytest tests/test_app.py -q` in that environment.
 
 ## Synthetic engine limitations
 

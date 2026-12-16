@@ -17,9 +17,12 @@
 | Exact three-rule golden results, separate totals, demo and fresh heldout2 | [Evaluator](../scripts/evaluate_engine.py) | D03 | test_golden, test_demo_labels_and_controls, test_demo_rerun and final heldout2 evaluation | [Evaluation](evidence/D03.md) | PASS |
 | CSV loading, strict validation messages, whitespace, unmatched keys and source lineage | [Policy](DATA_DICTIONARY.md#current-synthetic-1-csv-loading-policy) | D04 | [Perturbation suite](../tests/test_robustness.py), test_invalid_value_blocks_run, test_quarantine | [Outcomes](evidence/D04.md) | PASS |
 | Exact export regression and 10,000-order variance | [Benchmark](../scripts/benchmark_engine.py) | D04 | test_complete_export_bytes and five fresh processes | [Measurements](evidence/D04.md) | PASS |
+| Four CSVs, validation, safe failures and in-memory session lifecycle | [Streamlit app](../app.py) | D05 | test_incomplete_corrupt_and_no_stale_result, test_engine_failure_is_safe, test_no_run_files, test_valid_zero_findings_and_new_upload | [UI checks](evidence/D05.md) | PASS |
+| Candidate totals, controls, sort, evidence, absence query and excluded debits | [AppTest suite](../tests/test_app.py) | D05 | test_demo_exact_totals_and_explicit_run, test_evidence, test_numeric_sort_and_controls, test_unverified_debit_rows, test_settings_and_filters | [Results and screenshots](evidence/D05.md) | PASS |
 
 The owner assigned D03 to the remaining engine scope in the original D02 schedule.
-All three rules met the golden condition before December 20. The UI remains unstarted.
+All three rules met the golden condition before December 20. The owner assigned
+the Streamlit interface and evidence review to D05.
 
 ## Historical traceability
 

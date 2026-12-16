@@ -1,0 +1,27 @@
+[server]
+maxUploadSize = 20
+address = "127.0.0.1"
+headless = true
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"
+disableDataExport = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#006B60"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F6"
+textColor = "#142D38"
+borderColor = "#D6E1E3"
+showWidgetBorder = true
+baseRadius = "medium"
+
+[theme.sidebar]
+backgroundColor = "#F4F8F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#142D38"
