@@ -7,9 +7,10 @@ AGENTS.md v2.0 replaces the historical gates below. Use the D-series tasks for c
 | Task | Prerequisite | State | Evidence |
 | --- | --- | --- | --- |
 | D01 SynthMart India generator and hand-calculated fixture | Approved v2.0 scope | PASS | [16 pytest cases and independent verifier](evidence/D01.md) |
-| D02 Matching engine and golden checks | D01 | NOT_STARTED | None |
+| D02 Engine core, REC-001 and REC-002 | D01 | PASS | [41 tests, demo, scale and single heldout run](evidence/D02.md) |
+| D02 Remaining REC-006 and December 20 gate | Core and separate authorization | NOT_STARTED | Retain original cases |
 
-D02 is next eligible and awaits separate authorization. Do not tune against heldout.
+The two-rule core passed its scoped golden comparison. Overcharges and unpaid exposure pending review remain separate. No REC-006 implementation or gate decision yet. Do not tune against heldout.
 
 ## Historical progress
 

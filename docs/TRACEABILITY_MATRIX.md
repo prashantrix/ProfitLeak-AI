@@ -9,8 +9,11 @@
 | Exact amounts and payout conservation | [pytest](../tests/test_synthetic_data.py) | D01 | test_payouts_and_amounts, test_no_float | [Checks](evidence/D01.md) | PASS |
 | Hand-calculated 12 items and bank controls | [Golden calculations](../tests/fixtures/golden/golden.md) | D01 | test_golden | [Checks](evidence/D01.md) | PASS |
 | 10,000-order CLI generation | [Generator](../scripts/generate_synthetic_data.py) | D01 | test_scale | [Checks](evidence/D01.md) | PASS |
-
-D01 validates fixtures only. D02 has no implementation results.
+| Canonical CSV validation, replay and conflict accounting | [Inputs](../engine/inputs.py) | D02 | test_quarantine, test_corrupt, test_conflict, test_incomplete_export | [Counts](evidence/D02.md) | PASS |
+| REC-001 delivered only, bounded absence and unpaid exposure | [Engine](../engine/core.py) | D02 | test_golden, test_lifecycle, test_timing, test_coverage | [Checks](evidence/D02.md) | PASS |
+| REC-002 independent commission and shipping, overpayment excluded | [Engine](../engine/core.py) | D02 | test_rounding, test_tolerance, test_rate_switch_and_gap, test_separate_shipping | [Checks](evidence/D02.md) | PASS |
+| Signed bank controls, idempotence and detection accuracy | [Evaluator](../scripts/evaluate_engine.py) | D02 | test_golden, test_bank_reference, test_demo_rerun, demo, scale and heldout | [Results](evidence/D02.md) | PASS |
+| REC-006 detection and December 20 decision | Owner deferred | D02 | Outside current scope | None | NOT_STARTED |
 
 ## Historical traceability
 
