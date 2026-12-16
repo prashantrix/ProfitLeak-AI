@@ -1,0 +1,44 @@
+{
+  "RULES_VERSION": "synthetic-1",
+  "amount_tolerance": "1.00",
+  "anomaly_counts": {
+    "REC-001": 7,
+    "REC-002": 9,
+    "REC-006": 4
+  },
+  "as_of": "2026-12-15",
+  "control_counts": {
+    "delayed_credit": 1,
+    "export_repeat": 5,
+    "outside_coverage": 10,
+    "overpayment": 5,
+    "pending": 10,
+    "split_credit": 1,
+    "two_returns": 6,
+    "unknown_category": 3,
+    "within_tolerance": 8
+  },
+  "coverage_end": "2026-11-01",
+  "coverage_start": "2026-08-01",
+  "dataset": "heldout",
+  "generator_version": "1.0",
+  "notice": "SYNTHETIC SynthMart India | fictional INR data only | do not tune the engine against this set",
+  "order_count": 600,
+  "pricing": "Delivery date selects [from,to) rate. Commission rounded half up to paise per item.",
+  "return_allowance": "20.00",
+  "row_counts": {
+    "bank_transactions.csv": 12,
+    "fee_rate_card.csv": 3,
+    "orders.csv": 840,
+    "settlements.csv": 2480
+  },
+  "seed": 20261220,
+  "settlement_rule": "INR dates in India. Eligible delivery + 7 days, due within 7 further days. Strictly past day 14 and covered [start,end). One INR 20 debit per refund ID.",
+  "sha256": {
+    "bank_transactions.csv": "1e2a998219244e305022258a54e4927c79652c865b5d2bb34e72835ec86bce65",
+    "fee_rate_card.csv": "8cbd48708e7c2cc7b03704748afd6de1462c63af669588979a190b0792b88a20",
+    "ground_truth.json": "db428a43ff5eb6299b7b570d9c538b9999365cd2e63d1d2b6c55739d0dd8f787",
+    "orders.csv": "3bc477161cd4ecea98c79eaedf95265fb57864c69c9e2d8d8da2a1b9f80ab6c9",
+    "settlements.csv": "3f2fd9cfcbb09770f6669c2f0f2cd87c9947dc9a734208fe017ac2344dbc5da2"
+  }
+}

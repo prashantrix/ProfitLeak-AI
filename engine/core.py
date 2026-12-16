@@ -1,4 +1,4 @@
-"""D02. Money stays Decimal until explicit JSON serialization."""
+"""Money stays Decimal until explicit JSON serialization."""
 import json
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -9,6 +9,7 @@ from hashlib import sha256
 import pandas as pd
 
 from .inputs import BANK, CARD, COLUMNS, LEDGER, ORDERS, day, load, money
+from .returns import check_returns
 
 RULES_VERSION = "synthetic-1"
 ZERO = Decimal("0.00")
@@ -17,7 +18,7 @@ FEES = {"COMMISSION_FEE": "Commission", "SHIPPING_FEE": "Shipping"}
 COLUMNS_OUT = """
 finding_id rule_id RULES_VERSION order_item_id component expected actual delta expected_net
 expected_fee actual_fee classification evidence_state evidence coverage absence_query
-reason impact_group run_id review_note
+reason impact_group run_id review_note return_id
 """.split()
 
 
@@ -33,7 +34,8 @@ class Run:
         anomalies = [
             dict(rule_id=f["rule_id"], rule_version=f["RULES_VERSION"],
                  order_item_id=f["order_item_id"], expected_amount=f["expected"],
-                 actual_amount=f["actual"], delta=f["delta"], reason=f["reason"])
+                 actual_amount=f["actual"], delta=f["delta"], reason=f["reason"],
+                 **({"return_id": f["return_id"]} if f["rule_id"] == "REC-006" else {}))
             for f in rows
         ]
         return json.dumps(dict(summary=self.summary, findings=rows, items=self.items,
@@ -170,10 +172,13 @@ def reconcile(files: dict[str, bytes], manifest: dict) -> Run:
 
 
 def _run(files, manifest):
-    fields = ("RULES_VERSION", "coverage_start", "coverage_end", "as_of", "amount_tolerance")
+    fields = ("RULES_VERSION", "coverage_start", "coverage_end", "as_of", "amount_tolerance",
+              "return_allowance")
     if not COLUMNS.keys() <= files.keys() or not set(fields) <= manifest.keys():
         raise ValueError("missing input file or configuration")
     config = {k: manifest[k] for k in fields}
+    if money(config["return_allowance"]) < 0:
+        raise ValueError("invalid return allowance")
     if (config["RULES_VERSION"] != RULES_VERSION or money(config["amount_tolerance"]) < 0
             or day(config["coverage_start"]) >= day(config["coverage_end"])):
         raise ValueError("invalid rule version, tolerance or coverage")
@@ -202,15 +207,30 @@ def _run(files, manifest):
         uncertain = key in blocked or (summary["absence_check_incomplete"] and not postings[key])
         items[key] = check_item(source, postings[key], rates[order["category"]], config,
                                 uncertain, findings)
+    unresolved = check_returns(orders, postings, items, config, blocked, findings)
+    summary.update(unverified_returns=unresolved, unverified_return_count=len(unresolved),
+                   unverified_debit_count=sum(len(e["debit_rows"]) for e in unresolved))
+    for finding in findings:
+        finding.setdefault("return_id", None)
     summary["unmatched_entry_ids"] = [
         r["fields"]["entry_id"] for r in ledger if r["fields"]["order_item_id"] not in items
     ]
     summary["by_status"] = dict(Counter(v["status"] for v in items.values()))
     summary["by_rule"] = {rule: sum(f["rule_id"] == rule for f in findings)
-                          for rule in ("REC-001", "REC-002")}
+                          for rule in ("REC-001", "REC-002", "REC-006")}
     supported = [f for f in findings if f["evidence_state"] == "SUPPORTED"]
-    charges = [f for f in supported if f["rule_id"] == "REC-002" and f["delta"] > 0]
-    summary["overcharges"] = sum((f["delta"] for f in charges), ZERO)
+    # Fee components and return events own disjoint posting types. Group one
+    # impact per item and never add the whole item delta alongside its components.
+    impacts = defaultdict(lambda: defaultdict(lambda: ZERO))
+    charges = [f for f in supported if f["rule_id"] in ("REC-002", "REC-006") and f["delta"] > 0]
+    for f in charges:
+        impacts[f["impact_group"]][f["rule_id"]] += f["delta"]
+    summary["overlap_items"] = sorted(k for k, v in impacts.items() if len(v) > 1)
+    summary["overcharges_by_rule"] = {
+        rule: sum((v.get(rule, ZERO) for v in impacts.values()), ZERO)
+        for rule in ("REC-002", "REC-006")
+    }
+    summary["overcharges"] = sum((sum(v.values(), ZERO) for v in impacts.values()), ZERO)
     summary["shipping_overcharges"] = sum(
         (f["delta"] for f in charges if f["component"] == "SHIPPING_FEE"), ZERO)
     summary["unpaid_exposure_pending_review"] = sum(

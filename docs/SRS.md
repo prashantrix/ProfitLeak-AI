@@ -87,10 +87,20 @@ Run each condition in a row separately and record its result under the check ID.
 
 ### FR-010 — Detect duplicate deductions (P0)
 
+Under synthetic-1, verify a return only when a RETURNED_PARTIAL or RETURNED_FULL
+order item has a REFUND posting with the same item ID and nonblank return ID as
+the deduction. Use the [current return contract](DATA_DICTIONARY.md#current-synthetic-1-return-contract).
+Sum distinct RETURN_DEDUCTION debits net of linked offsets for each event.
+Subtract manifest return_allowance (INR 20.00). REC-002 and REC-006 both use
+manifest amount_tolerance (INR 1.00). Report the full excess only when strictly
+above tolerance, even if the excess comes from one large debit.
+
 | Check | Test action or condition | Required outcome |
 | --- | --- | --- |
 | AC-010A | Run REC-006 with distinct debits for the same verified return exceeding its independent allowance. | Flag only the unsupported excess and link the return, rule and debits. A coincident REC-002 finding cannot increase the same impact twice. |
 | AC-010B | Repeat with overlapping exports, distinct partial returns, legitimate split charges or uncertain event identity. | No confirmed duplicate based on repeated rows or equal values. Preserve rows and exclude unresolved overlap from potential leakage. |
+| AC-010C | Supply an unverified deduction or a blank return ID. | List UNVERIFIED_RETURN cases with PARTIAL evidence and debit rows. Show case and debit counts. Exclude them from findings and overcharges. |
+| AC-010D | Combine a fee excess and return excess on one item. | Report the overlap and count each distinct component once in one item group. Keep REC-001 unpaid exposure pending review separate. |
 
 ### FR-011 — Detect amount discrepancies (P0)
 

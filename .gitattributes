@@ -1,4 +1,5 @@
 # SYNTHETIC fixture hashes cover exact LF bytes on every checkout.
 /datasets/synthetic/demo/* text eol=lf
 /datasets/synthetic/heldout/* text eol=lf
+/datasets/synthetic/heldout2/* text eol=lf
 /tests/fixtures/golden/* text eol=lf

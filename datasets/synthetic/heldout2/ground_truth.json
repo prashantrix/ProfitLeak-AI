@@ -1,0 +1,483 @@
+{
+  "anomalies": [
+    {
+      "actual_amount": "964.02",
+      "delta": "23.97",
+      "expected_amount": "987.99",
+      "order_item_id": "I000098",
+      "reason": "Commission exceeds card by more than INR 1.00.",
+      "rule_id": "REC-002",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": null,
+      "delta": null,
+      "expected_amount": "2088.67",
+      "order_item_id": "I000102",
+      "reason": "No SALE after the covered deadline.",
+      "rule_id": "REC-001",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "1889.43",
+      "delta": "20.43",
+      "expected_amount": "1909.86",
+      "order_item_id": "I000111",
+      "reason": "Commission exceeds card by more than INR 1.00.",
+      "rule_id": "REC-002",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": null,
+      "delta": null,
+      "expected_amount": "4134.64",
+      "order_item_id": "I000228",
+      "reason": "No SALE after the covered deadline.",
+      "rule_id": "REC-001",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "3352.54",
+      "delta": "22.16",
+      "expected_amount": "3374.70",
+      "order_item_id": "I000270",
+      "reason": "Commission exceeds card by more than INR 1.00.",
+      "rule_id": "REC-002",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": null,
+      "delta": null,
+      "expected_amount": "1622.14",
+      "order_item_id": "I000282",
+      "reason": "No SALE after the covered deadline.",
+      "rule_id": "REC-001",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "842.07",
+      "delta": "20.00",
+      "expected_amount": "862.07",
+      "order_item_id": "I000322",
+      "reason": "Second distinct debit on one verified return.",
+      "return_id": "R000322A",
+      "rule_id": "REC-006",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "2973.28",
+      "delta": "23.60",
+      "expected_amount": "2996.88",
+      "order_item_id": "I000336",
+      "reason": "Commission exceeds card by more than INR 1.00.",
+      "rule_id": "REC-002",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": null,
+      "delta": null,
+      "expected_amount": "3156.09",
+      "order_item_id": "I000412",
+      "reason": "No SALE after the covered deadline.",
+      "rule_id": "REC-001",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "578.26",
+      "delta": "18.90",
+      "expected_amount": "597.16",
+      "order_item_id": "I000461",
+      "reason": "Commission exceeds card by more than INR 1.00.",
+      "rule_id": "REC-002",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "2644.92",
+      "delta": "20.00",
+      "expected_amount": "2664.92",
+      "order_item_id": "I000485",
+      "reason": "Second distinct debit on one verified return.",
+      "return_id": "R000485A",
+      "rule_id": "REC-006",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "1163.35",
+      "delta": "1.45",
+      "expected_amount": "1164.80",
+      "order_item_id": "I000492",
+      "reason": "Commission exceeds card by more than INR 1.00.",
+      "rule_id": "REC-002",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "2750.57",
+      "delta": "2.17",
+      "expected_amount": "2752.74",
+      "order_item_id": "I000516",
+      "reason": "Commission exceeds card by more than INR 1.00.",
+      "rule_id": "REC-002",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": null,
+      "delta": null,
+      "expected_amount": "1584.05",
+      "order_item_id": "I000588",
+      "reason": "No SALE after the covered deadline.",
+      "rule_id": "REC-001",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": null,
+      "delta": null,
+      "expected_amount": "2887.29",
+      "order_item_id": "I000667",
+      "reason": "No SALE after the covered deadline.",
+      "rule_id": "REC-001",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": null,
+      "delta": null,
+      "expected_amount": "3347.62",
+      "order_item_id": "I000682",
+      "reason": "No SALE after the covered deadline.",
+      "rule_id": "REC-001",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "3283.32",
+      "delta": "20.00",
+      "expected_amount": "3303.32",
+      "order_item_id": "I000685",
+      "reason": "Second distinct debit on one verified return.",
+      "return_id": "R000685A",
+      "rule_id": "REC-006",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "2671.26",
+      "delta": "20.00",
+      "expected_amount": "2691.26",
+      "order_item_id": "I000744",
+      "reason": "Second distinct debit on one verified return.",
+      "return_id": "R000744A",
+      "rule_id": "REC-006",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "3328.51",
+      "delta": "21.37",
+      "expected_amount": "3349.88",
+      "order_item_id": "I000784",
+      "reason": "Commission exceeds card by more than INR 1.00.",
+      "rule_id": "REC-002",
+      "rule_version": "synthetic-1"
+    },
+    {
+      "actual_amount": "555.86",
+      "delta": "8.68",
+      "expected_amount": "564.54",
+      "order_item_id": "I000828",
+      "reason": "Commission exceeds card by more than INR 1.00.",
+      "rule_id": "REC-002",
+      "rule_version": "synthetic-1"
+    }
+  ],
+  "controls": [
+    {
+      "actual_amount": "539.19",
+      "delta": "-3.00",
+      "expected_amount": "536.19",
+      "order_item_id": "I000012",
+      "reason": "Above expected net. Exclude from losses.",
+      "type": "overpayment"
+    },
+    {
+      "order_item_id": "I000024",
+      "reason": "Excess at or below tolerance.",
+      "type": "within_tolerance"
+    },
+    {
+      "actual_amount": "384.87",
+      "delta": "-3.00",
+      "expected_amount": "381.87",
+      "order_item_id": "I000036",
+      "reason": "Above expected net. Exclude from losses.",
+      "type": "overpayment"
+    },
+    {
+      "entry_id": "E0000158",
+      "order_item_id": "I000053",
+      "reason": "Identical export copy of the same posting.",
+      "type": "export_repeat"
+    },
+    {
+      "entry_id": "E0000218",
+      "order_item_id": "I000073",
+      "reason": "Identical export copy of the same posting.",
+      "type": "export_repeat"
+    },
+    {
+      "order_item_id": "I000096",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "order_item_id": "I000112",
+      "reason": "Excess at or below tolerance.",
+      "type": "within_tolerance"
+    },
+    {
+      "order_item_id": "I000119",
+      "reason": "Two independently referenced partial refunds.",
+      "return_ids": [
+        "R000119A",
+        "R000119B"
+      ],
+      "type": "two_returns"
+    },
+    {
+      "order_item_id": "I000138",
+      "reason": "Two independently referenced partial refunds.",
+      "return_ids": [
+        "R000138A",
+        "R000138B"
+      ],
+      "type": "two_returns"
+    },
+    {
+      "order_item_id": "I000152",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "order_item_id": "I000158",
+      "reason": "Excess at or below tolerance.",
+      "type": "within_tolerance"
+    },
+    {
+      "entry_id": "E0000505",
+      "order_item_id": "I000169",
+      "reason": "Identical export copy of the same posting.",
+      "type": "export_repeat"
+    },
+    {
+      "actual_amount": "2764.88",
+      "delta": "-3.00",
+      "expected_amount": "2761.88",
+      "order_item_id": "I000237",
+      "reason": "Above expected net. Exclude from losses.",
+      "type": "overpayment"
+    },
+    {
+      "order_item_id": "I000242",
+      "reason": "Excess at or below tolerance.",
+      "type": "within_tolerance"
+    },
+    {
+      "order_item_id": "I000245",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "order_item_id": "I000247",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "order_item_id": "I000253",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "order_item_id": "I000283",
+      "reason": "Two independently referenced partial refunds.",
+      "return_ids": [
+        "R000283A",
+        "R000283B"
+      ],
+      "type": "two_returns"
+    },
+    {
+      "expected_amount": null,
+      "order_item_id": "I000293",
+      "reason": "Missing independent category rate.",
+      "type": "unknown_category"
+    },
+    {
+      "order_item_id": "I000313",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "actual_amount": "1540.32",
+      "delta": "-3.00",
+      "expected_amount": "1537.32",
+      "order_item_id": "I000337",
+      "reason": "Above expected net. Exclude from losses.",
+      "type": "overpayment"
+    },
+    {
+      "order_item_id": "I000343",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "order_item_id": "I000353",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "entry_id": "E0001094",
+      "order_item_id": "I000371",
+      "reason": "Identical export copy of the same posting.",
+      "type": "export_repeat"
+    },
+    {
+      "order_item_id": "I000389",
+      "reason": "Excess at or below tolerance.",
+      "type": "within_tolerance"
+    },
+    {
+      "order_item_id": "I000405",
+      "reason": "Two independently referenced partial refunds.",
+      "return_ids": [
+        "R000405A",
+        "R000405B"
+      ],
+      "type": "two_returns"
+    },
+    {
+      "order_item_id": "I000426",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "order_item_id": "I000439",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "order_item_id": "I000444",
+      "reason": "Excess at or below tolerance.",
+      "type": "within_tolerance"
+    },
+    {
+      "entry_id": "E0001320",
+      "order_item_id": "I000448",
+      "reason": "Identical export copy of the same posting.",
+      "type": "export_repeat"
+    },
+    {
+      "order_item_id": "I000452",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "expected_amount": null,
+      "order_item_id": "I000466",
+      "reason": "Missing independent category rate.",
+      "type": "unknown_category"
+    },
+    {
+      "order_item_id": "I000501",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "order_item_id": "I000530",
+      "reason": "Excess at or below tolerance.",
+      "type": "within_tolerance"
+    },
+    {
+      "expected_amount": null,
+      "order_item_id": "I000616",
+      "reason": "Missing independent category rate.",
+      "type": "unknown_category"
+    },
+    {
+      "order_item_id": "I000651",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "actual_amount": "1977.55",
+      "delta": "-3.00",
+      "expected_amount": "1974.55",
+      "order_item_id": "I000694",
+      "reason": "Above expected net. Exclude from losses.",
+      "type": "overpayment"
+    },
+    {
+      "order_item_id": "I000696",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "order_item_id": "I000716",
+      "reason": "Two independently referenced partial refunds.",
+      "return_ids": [
+        "R000716A",
+        "R000716B"
+      ],
+      "type": "two_returns"
+    },
+    {
+      "order_item_id": "I000723",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "order_item_id": "I000746",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "order_item_id": "I000752",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "order_item_id": "I000791",
+      "reason": "Delivery after statement coverage.",
+      "type": "outside_coverage"
+    },
+    {
+      "order_item_id": "I000797",
+      "reason": "Excess at or below tolerance.",
+      "type": "within_tolerance"
+    },
+    {
+      "order_item_id": "I000802",
+      "reason": "Two independently referenced partial refunds.",
+      "return_ids": [
+        "R000802A",
+        "R000802B"
+      ],
+      "type": "two_returns"
+    },
+    {
+      "order_item_id": "I000803",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "order_item_id": "I000824",
+      "reason": "Delivery pending.",
+      "type": "pending"
+    },
+    {
+      "payout_id": "SYNTHETIC-P20260809",
+      "reason": "Two credits settle one payout.",
+      "type": "split_credit"
+    },
+    {
+      "payout_id": "SYNTHETIC-P20260816",
+      "reason": "Credit posted five days later.",
+      "type": "delayed_credit"
+    }
+  ],
+  "notice": "SYNTHETIC SynthMart India | fictional INR data only"
+}

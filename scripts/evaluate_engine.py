@@ -12,7 +12,11 @@ from time import perf_counter_ns
 from engine import reconcile
 from engine.inputs import COLUMNS
 
-RULES = ("REC-001", "REC-002")
+RULES = ("REC-001", "REC-002", "REC-006")
+
+
+def identity(row):
+    return (row["order_item_id"], row.get("return_id") or "")
 
 
 def ratio(n, d):
@@ -25,13 +29,13 @@ def score(result, truth):
     lines = ["rule TP FP FN precision=TP/(TP+FP) recall=TP/(TP+FN)"]
     failures = []
     for rule in RULES:
-        expected = {a["order_item_id"]: a for a in truth["anomalies"] if a["rule_id"] == rule}
+        expected = {identity(a): a for a in truth["anomalies"] if a["rule_id"] == rule}
         seen = set()
         tp = fp = 0
         for row in findings:
             if row["rule_id"] != rule:
                 continue
-            item = row["order_item_id"]
+            item = identity(row)
             if item not in expected or item in seen or row["component"] == "SHIPPING_FEE":
                 fp += 1
                 failures.append(f"unexpected {row['finding_id']}")
@@ -45,7 +49,8 @@ def score(result, truth):
                 if (str(value) if value is not None else None) != label[target]:
                     failures.append(f"{rule} {item} {field} {value} vs {label[target]}")
         missed = sorted(expected.keys() - seen)
-        failures.extend(f"missed {rule} {item}" for item in missed)
+        failures.extend(f"missed {rule} {item}" + (f" return {rid}" if rid else "")
+                        for item, rid in missed)
         lines.append(f"{rule} {tp} {fp} {len(missed)} {ratio(tp, tp+fp)} {ratio(tp, tp+len(missed))}")
     hits = {r["order_item_id"] for r in findings}
     controls = truth["controls"]
@@ -56,6 +61,22 @@ def score(result, truth):
     failures.extend(f"control {key}" for key in sorted(flagged) + unbalanced)
     lines.append(f"controls flagged {len(flagged)}/{len(item_controls)} items, "
                  f"unbalanced {len(unbalanced)}/{len(bank_controls)} bank controls")
+    for kind in ("two_returns", "export_repeat"):
+        subset = [c for c in controls if c["type"] == kind]
+        lines.append(f"{kind} hits {sum(c['order_item_id'] in hits for c in subset)}/{len(subset)}")
+    lines.append(f"overlap items {summary['overlap_items']} unverified returns "
+                 f"{summary['unverified_return_count']} debits {summary['unverified_debit_count']}")
+    if summary["unverified_return_count"]:
+        failures.append("unverified return deductions in labelled fixture")
+    for rule, amount in summary["overcharges_by_rule"].items():
+        control = sum((Decimal(a["delta"]) for a in truth["anomalies"] if a["rule_id"] == rule),
+                      Decimal("0.00"))
+        lines.append(f"{rule} INR {amount}")
+        if amount != control:
+            failures.append(f"{rule} total {amount} vs {control}")
+    exposure = sum(Decimal(a["expected_amount"]) for a in truth["anomalies"] if a["rule_id"] == "REC-001")
+    if exposure != summary["unpaid_exposure_pending_review"]:
+        failures.append(f"unpaid exposure differs from {exposure}")
     shipping = [r["finding_id"] for r in findings if r["component"] == "SHIPPING_FEE"]
     lines.append(f"shipping findings {len(shipping)} {shipping}")
     for name, c in summary["counts"].items():
@@ -92,7 +113,7 @@ def evaluate(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("profile", choices=["demo", "heldout", "scale"])
+    parser.add_argument("profile", choices=["demo", "heldout2", "scale"])
     parser.add_argument("--output", type=Path, help="Also write the table to a new text file")
     args = parser.parse_args()
     if args.profile == "scale":

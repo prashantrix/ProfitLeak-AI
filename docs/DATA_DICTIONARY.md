@@ -4,6 +4,23 @@
 
 This is the logical contract for the [SRS](SRS.md) under [ADR-0001](decisions/0001-synthetic-mvp.md). The three inputs are orders, settlement entries and bank transactions. CSV and XLSX use the same meanings after confirmed mapping. Names below describe canonical values, not mandatory source headers or database columns. See the [worked examples](WORKED_EXAMPLES.md).
 
+## Current synthetic-1 return contract
+
+For the December fixtures this section takes precedence over the legacy field names below.
+An order item with status `RETURNED_PARTIAL` or `RETURNED_FULL` and a covered `REFUND`
+posting verifies an event keyed by `order_item_id` and a nonblank `return_id`.
+One event permits the manifest `return_allowance` (INR 20.00) across all distinct
+`RETURN_DEDUCTION` postings. Replayed rows count once. Positive offsets with the same
+event key reduce the debit total. REC-006 delta equals net debits minus the allowance.
+REC-002 and REC-006 share `amount_tolerance` (INR 1.00). Only excess strictly above
+tolerance qualifies, and the full excess counts once.
+
+An unresolved deduction stays in `unverified_returns` with classification
+`UNVERIFIED_RETURN`, PARTIAL evidence and debit rows. Count one case per unresolved
+item and event pair or one per unidentified posting when the ID is blank. Report
+the debit row count separately. These cases contribute no finding or overcharge.
+The original signed postings still contribute to payout controls.
+
 ## Reading a record
 
 | Type | Canonical meaning |
@@ -94,7 +111,7 @@ These values come from the immutable run snapshot, independent synthetic rules a
 | due_at | Instant or null | Delivery plus the applicable elapsed duration in UTC. REC-001 requires as_of strictly after due_at and complete settlement coverage from delivery through as_of inclusive. |
 | expected_net | Posted money or null | Sum the signed order components and independently derived signed fee under the pinned rounding policy. Never infer the fee from the ledger. |
 | actual_net | Posted money or null | Sum fully supported signed item allocations through the cutoff. Missing or ambiguous evidence leaves actual unknown. An explicit, fully evidenced zero balance is valid. |
-| delta, tolerance | Posted money, nullable delta | Delta is expected_net minus actual_net, null if either is unknown. Nonnegative rule tolerance applies to REC-002 only. A positive excess above tolerance flags the full shortfall. Negative delta is never a loss. |
+| delta, tolerance | Posted money, nullable delta | Item delta is expected_net minus actual_net, null if either is unknown. REC-002 and REC-006 use the same nonnegative tolerance on each supported component excess. Flag the full excess strictly above tolerance. Negative delta is never a loss. |
 | payout_net, bank_net | Posted money or null | Signed totals per payout for complete ledger entries and allocated bank movements respectively. Label partial subtotals separately. Never match a single item directly to the bank total. |
 | allocation_id, source_ref, target_ref | ID, scoped keys | Unique allocation linking an entry to an order item or a bank movement to a payout. Cite its supporting reference and retain source lineage. |
 | allocated_amount | Posted money | Signed portion of the source movement assigned to this target. Use exact paise and the same sign as the source. |

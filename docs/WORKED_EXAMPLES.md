@@ -1,4 +1,11 @@
-# Hand-calculated examples · SYN-INR-v1
+# Historical hand-calculated examples · SYN-INR-v1
+
+**EX-1 below is retired for the December engine.** The INR 60.00 in example A is an
+illustrative refund principal. The current synthetic-1 rule permits INR 20.00 of
+return deductions per verified event. REC-002 and REC-006 share a strict INR 1.00
+tolerance. G03 has one verified refund and two INR 20.00 charges, leaving INR 20.00
+excess. G06 has two verified events with one INR 20.00 charge each, leaving no excess.
+See the [current golden calculations](../tests/fixtures/golden/golden.md).
 
 All amounts are synthetic INR. These examples interpret the [dictionary](DATA_DICTIONARY.md) and [SRS](SRS.md). They are paper calculations for requirements review. No marketplace rate, contractual deadline, observed loss or runtime result is implied.
 

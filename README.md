@@ -4,6 +4,15 @@ Find it. Investigate it. Recover it.
 
 ProfitLeak AI is a planned tool for comparing marketplace orders, settlement entries and bank deposits. Deterministic rules will calculate differences. AI explanations will require supporting evidence. No application or marketplace integration is available yet.
 
+## Synthetic engine limitations
+
+REC-002 and REC-006 have a **₹1.00 blind spot** per fee component or verified
+return. Excess up to and including ₹1.00 produces no finding, even when small
+differences add up across items. A ₹21.01 return charge against a ₹20.00
+allowance flags the full ₹1.01. Unverified deductions appear separately for review.
+REC-001 unpaid exposure remains pending review because a later credit may arrive.
+These synthetic results do not establish recovered cash or marketplace accuracy.
+
 ## Start here
 
 Use the [governance guide](docs/GOVERNANCE.md) for the baseline inventory, change reviews and templates.

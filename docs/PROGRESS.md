@@ -8,9 +8,14 @@ AGENTS.md v2.0 replaces the historical gates below. Use the D-series tasks for c
 | --- | --- | --- | --- |
 | D01 SynthMart India generator and hand-calculated fixture | Approved v2.0 scope | PASS | [16 pytest cases and independent verifier](evidence/D01.md) |
 | D02 Engine core, REC-001 and REC-002 | D01 | PASS | [41 tests, demo, scale and single heldout run](evidence/D02.md) |
-| D02 Remaining REC-006 and December 20 gate | Core and separate authorization | NOT_STARTED | Retain original cases |
+| D03 REC-006, three-rule totals and heldout2 (owner task ID) | D02 core | PASS | [Full golden comparison, 74 tests and single fresh evaluation](evidence/D03.md) |
 
-The two-rule core passed its scoped golden comparison. Overcharges and unpaid exposure pending review remain separate. No REC-006 implementation or gate decision yet. Do not tune against heldout.
+This owner-assigned D03 completes the engine scope originally under D02 in AGENTS.md v2.0.
+All three rules passed the full golden comparison on December 16, ahead of the December 20
+gate. Keep all three on current evidence. No scope cut triggered. Keep REC-002 and REC-006
+overcharges separate from REC-001 unpaid exposure pending review. Both heldout and heldout2
+have been used. Do not tune against either. The Streamlit task listed as D03 in the
+original schedule remains NOT_STARTED and needs separate authorization.
 
 ## Historical progress
 

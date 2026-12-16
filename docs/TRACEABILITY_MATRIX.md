@@ -13,7 +13,11 @@
 | REC-001 delivered only, bounded absence and unpaid exposure | [Engine](../engine/core.py) | D02 | test_golden, test_lifecycle, test_timing, test_coverage | [Checks](evidence/D02.md) | PASS |
 | REC-002 independent commission and shipping, overpayment excluded | [Engine](../engine/core.py) | D02 | test_rounding, test_tolerance, test_rate_switch_and_gap, test_separate_shipping | [Checks](evidence/D02.md) | PASS |
 | Signed bank controls, idempotence and detection accuracy | [Evaluator](../scripts/evaluate_engine.py) | D02 | test_golden, test_bank_reference, test_demo_rerun, demo, scale and heldout | [Results](evidence/D02.md) | PASS |
-| REC-006 detection and December 20 decision | Owner deferred | D02 | Outside current scope | None | NOT_STARTED |
+| FR-010 / AC-010A–D verified return, tolerance, replay, unverified debit evidence and overlap | [Returns](../engine/returns.py) | D03 | test_return_boundaries, test_repeated_debit, test_unverified_returns, test_return_config_full_and_overlap | [Checks](evidence/D03.md) | PASS |
+| Exact three-rule golden results, separate totals, demo and fresh heldout2 | [Evaluator](../scripts/evaluate_engine.py) | D03 | test_golden, test_demo_labels_and_controls, test_demo_rerun and final heldout2 evaluation | [Evaluation](evidence/D03.md) | PASS |
+
+The owner assigned D03 to the remaining engine scope in the original D02 schedule.
+All three rules met the golden condition before December 20. The UI remains unstarted.
 
 ## Historical traceability
 
