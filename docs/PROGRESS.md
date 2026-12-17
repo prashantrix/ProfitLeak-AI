@@ -17,6 +17,12 @@ AGENTS.md v2.1 replaces the historical gates below. Use the D-series tasks for c
 | D09 Buffer | D08 | NOT_STARTED | Dec 27 |
 | D10 Submit | D09 and explicit submission approval | NOT_STARTED | Dec 28 |
 
+### Release backlog
+
+- [ ] point README links at the v1.0.0 tag at release time and smoke-test that archive
+
+### Sprint notes
+
 D08 follows the owner's submission-readiness brief. [PR #1](https://github.com/prashantrix/ProfitLeak-AI/pull/1)
 is a draft for owner review. The private repository, pending owner entries in the
 [evidence pack](CODEX_EVIDENCE.md) and unmerged export branch are disclosed.
