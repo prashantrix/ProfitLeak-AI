@@ -275,3 +275,19 @@ def test_explanation_click_cache_and_reset(monkeypatch):
         assert not at.session_state["explanations"] and request.call_count == 2
         next(b for b in at.button if b.label == "Clear results").click().run()
         assert "explanations" not in at.session_state and not at.exception
+
+
+def test_public_reruns_are_offline(monkeypatch):
+    monkeypatch.setenv("PROFITLEAK_PUBLIC", "1")
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-sentinel")
+    monkeypatch.setenv("OPENAI_MODEL", "test-only")
+    with patch("engine.explain._request") as provider:
+        at = app()
+        selected = set()
+        for _ in range(3):
+            run(at)
+            selected.add(at.selectbox[-1].value)
+            assert "Rule-based" in text(at)
+            assert all(b.label != "Ask AI to explain" for b in at.button)
+        assert len(selected) == 1
+        provider.assert_not_called()

@@ -38,7 +38,8 @@ Keep TLS verification enabled.
 To restrict the demo to the bundled data, set `$env:PROFITLEAK_PUBLIC = "1"`
 in PowerShell or `export PROFITLEAK_PUBLIC=1` in Bash before starting Streamlit.
 Confirm **Public demo, synthetic data only** appears and the upload option is absent.
-The flag controls the app UI. The server still binds to localhost. Leave the variable
+Public mode uses rule-based explanations only, even when API credentials are configured.
+The server still binds to localhost. Leave the variable
 unset for the default local workflow.
 
 Open [the local app](http://127.0.0.1:8501), keep **Demo dataset (SYNTHETIC)**

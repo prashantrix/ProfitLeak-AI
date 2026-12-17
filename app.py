@@ -1,6 +1,5 @@
 """Local, in-memory review of synthetic settlement evidence."""
 import json
-import os
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -224,6 +223,9 @@ def explanation(finding):
     st.subheader("Explanation", anchor=False)
     show_guidance(ex.rule_based(finding))
     st.caption("AI explains verified findings. It does not detect or calculate.")
+    if ex.public_mode():
+        st.caption("Public demo · Rule-based explanations only.")
+        return
     if not ex.configured():
         st.caption("AI unavailable · Local API key or model is missing.")
         return
@@ -372,7 +374,7 @@ def main():
     """)
     st.session_state.setdefault("epoch", 0)
     defaults = json.loads((DEMO / "manifest.json").read_bytes())
-    public = os.getenv("PROFITLEAK_PUBLIC") == "1"
+    public = ex.public_mode()
     if st.session_state.get("public_mode", False) != public:
         clear_result()
         st.session_state.epoch += 1

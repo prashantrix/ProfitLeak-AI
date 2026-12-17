@@ -153,3 +153,16 @@ def test_minimized_request_and_sdk_options(demo, configured):
 def test_live_synthetic(demo):
     result = ex.explain(demo.findings.iloc[0].to_dict())
     assert result["source"] == "AI-assisted, validated", result.get("reason")
+
+
+def test_public_mode_blocks_provider_on_repeated_requests(demo, configured, monkeypatch):
+    monkeypatch.setenv("PROFITLEAK_PUBLIC", "1")
+    provider = Mock()
+    f = demo.findings.iloc[0].to_dict()
+    with patch("engine.explain._request") as request:
+        for _ in range(3):
+            for answer in (ex.explain(f), ex.explain(f, provider)):
+                assert answer["source"] == "Rule-based"
+                assert "Public demo" in answer["reason"]
+        provider.assert_not_called()
+        request.assert_not_called()
