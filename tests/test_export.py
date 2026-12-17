@@ -267,3 +267,24 @@ def test_incomplete_absence_withholds_exposure():
     assert f"{LEDGER} row {issue['row']}" in values["Quarantined"]
     assert issue["reason"] in values["Quarantined"]
     assert "order_item_id" in values["Quarantined"]
+
+
+def test_all_item_controls_and_links():
+    result = run(GOLDEN)
+    rows = records(reopen(result)["Control totals"])
+    items = [r for r in rows if r["section"].value == "Item"]
+    links = [r for r in rows if r["section"].value == "Item entry"]
+    assert len(items) == len(result.items)
+    assert {r["file_or_id"].value for r in items} == set(result.items)
+    assert result.items["G07"]["status"] == "MATCHED"
+    assert any(item["status"] in {"PENDING_COVERAGE", "INSUFFICIENT", "UNKNOWN_EXPECTED"}
+               for item in result.items.values())
+    for row in items:
+        key = row["file_or_id"].value
+        item = result.items[key]
+        assert row["status"].value == item["status"]
+        for field in ("expected", "actual", "delta"):
+            assert_money(row[field], item[field])
+    assert [(r["file_or_id"].value, r["entry_id"].value) for r in links] == [
+        (key, entry) for key, item in result.items.items() for entry in item["entries"]]
+    assert all(r[k].value is None for r in links for k in ("expected", "actual", "delta"))

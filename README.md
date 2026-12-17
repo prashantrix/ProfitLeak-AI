@@ -84,7 +84,7 @@ The report includes the full run, even when the table is filtered.
 | Findings | Amounts in INR, explanations, review checks and any absence query |
 | Evidence | Source files, CSV row numbers and individual fields linked by finding ID |
 | Unverified returns | Excluded debit rows that need verification |
-| Control totals | Input counts, unmatched entries, payouts and bank credits |
+| Control totals | Input counts, unmatched entries, payouts, bank credits, item status, amounts and entry links |
 
 REC-002 and REC-006 deltas make up overcharges. REC-001 contributes expected net
 to unpaid exposure pending review. Unknown amounts remain blank. Amounts are

@@ -150,7 +150,7 @@ def _unverified(s):
             yield (case["classification"], row["file"], row["row"], *_fields(row, COLUMNS[LEDGER].split()))
 
 
-def _controls(s):
+def _controls(s, items):
     for name, counts in s["counts"].items():
         yield ("Input", name, counts["loaded"], counts["used"], counts["duplicate_export"], counts["quarantined"])
     yield "Total", "All payouts", None, None, None, None, s["ledger_total"], s["bank_total"]
@@ -161,6 +161,15 @@ def _controls(s):
         yield "Payout", "none"
     for entry in s["unmatched_entry_ids"] or ["none"]:
         yield "Unmatched entry", entry
+    for item_id, item in items.items():
+        # One amount row per item. Link rows carry no amounts, even for split settlements.
+        yield ("Item", item_id, None, None, None, None, None, None, item["status"], None,
+               item["expected"], item["actual"], item["delta"])
+        for entry_id in item["entries"]:
+            yield ("Item entry", item_id, None, None, None, None, None, None, None, None,
+                   None, None, None, entry_id)
+    if not items:
+        yield "Item", "none"
 
 
 def build_report(result, *, demo, run_date, explanations=None):
@@ -183,7 +192,8 @@ def build_report(result, *, demo, run_date, explanations=None):
            _unverified(s), {"classification": 26, "file": 24, "entry_type": 24})
     _sheet(book, "Control totals",
            ("section", "file_or_id", "loaded", "used", "duplicate_export", "quarantined",
-            "ledger", "bank", "status", "transactions"), _controls(s),
+            "ledger", "bank", "status", "transactions", "expected", "actual", "delta", "entry_id"),
+           _controls(s, result.items),
            {"section": 22, "file_or_id": 30, "transactions": 36})
     with BytesIO() as output:
         with ZipFile(output, "w", ZIP_DEFLATED) as archive:
