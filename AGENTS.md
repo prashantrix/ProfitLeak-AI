@@ -1,6 +1,6 @@
 # ProfitLeak AI — Master AI Development Specification
 
-**Version 2.0 · Owner-approved revision 15 December 2026 · Submission deadline 28 December 2026**
+**Version 2.1 · Owner-approved revision 17 December 2026 · Submission deadline 28 December 2026**
 
 **Find it. Investigate it. Recover it.** Build a single-user hackathon demo that explains discrepancies between synthetic INR orders, settlement entries and bank transactions. A user must be able to follow each finding back to the records and arithmetic that produced it.
 
@@ -19,9 +19,9 @@ Read this file fully before working. It and the [accepted decisions](docs/decisi
 
 Use [ADR-0001](docs/decisions/0001-synthetic-mvp.md) for the synthetic INR choice only. No authorized marketplace exports or completed interviews were available at the revision date. Do not claim real marketplace support, customer demand, recovery or production readiness.
 
-**P0** covers reproducible synthetic input generation, an independently calculated labelled golden fixture, safe three-file upload and validation, deterministic matching, evidence-backed findings, Streamlit results and evidence views, optional AI explanations with a mandatory rule-based fallback, Excel export and pytest verification. The three planned rules and the deadline contingency are defined below.
+**P0** covers reproducible synthetic input generation, an independently calculated labelled golden fixture, safe three-file upload and validation, deterministic matching, evidence-backed findings, Streamlit results and evidence views, optional AI explanations with a mandatory rule-based fallback, Excel export, pytest verification, CI, scheduled regression, synthetic-only public demo mode and pull-request review under [ADR-0007](docs/decisions/0007-submission-readiness.md). The three planned rules and the deadline contingency are defined below.
 
-**Outside P0** are accounts, authentication, tenancy, organization membership, standalone frontend or API services, database migrations, CI, persistent audit history, data-deletion workflows, background infrastructure and durable run history. Temporary-file cleanup remains mandatory. Defer additional detectors, live integrations, real financial data, automated disputes, payments, billing, forecasting, ERP/GST reconciliation and OCR. No external actions by the model.
+**Outside P0** are accounts, authentication, tenancy, organization membership, standalone frontend or API services, database migrations, persistent audit history, data-deletion workflows, background infrastructure and durable run history. Temporary-file cleanup remains mandatory. Defer additional detectors, live integrations, real financial data, automated disputes, payments, billing, forecasting, ERP/GST reconciliation and OCR. No external actions by the model.
 
 ## 3. Stack and execution
 
