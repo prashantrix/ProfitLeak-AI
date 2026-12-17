@@ -40,14 +40,20 @@ class _MemoryWriter(ExcelWriter):
         self.manifest.append(ws)
 
 
+def _literal(value):
+    # Escape the markers themselves so distinct CSV identifiers stay distinct.
+    if value.startswith(("=", "+", "-", "@", "'", "\t", "\r", "\n")):
+        value = "'" + value
+    value = value.replace("\\", "\\\\")
+    value = CONTROLS.sub(lambda m: f"\\u{ord(m[0]):04x}", value)
+    if len(value) > 32767:
+        raise ExportLimit("Excel export blocked. An escaped field exceeds 32,767 characters.")
+    return value
+
+
 def _write(cell, value):
     if isinstance(value, str):
-        if value.startswith(("=", "+", "-", "@", "\t", "\r", "\n")):
-            value = "'" + value
-        value = CONTROLS.sub(lambda m: f"\\u{ord(m[0]):04x}", value)
-        if len(value) > 32767:
-            raise ValueError("A report field exceeds the Excel cell limit.")
-        cell.value = value
+        cell.value = _literal(value)
         cell.data_type = "s"
         cell.alignment = WRAP
     elif isinstance(value, Decimal):
@@ -251,7 +257,9 @@ def preflight(result, *, demo, run_date, explanations=None):
                     "including the header. Review the run in the app."
                 )
             for name, value in zip(headers, row):
-                if isinstance(value, Decimal):
+                if isinstance(value, str):
+                    _literal(value)  # Length can grow during escaping.
+                elif isinstance(value, Decimal):
                     # Ignore insignificant trailing zeros, but cap the integer magnitude too.
                     if (not value.is_finite() or value.adjusted() >= 15
                             or any(value.as_tuple().digits[15:])):

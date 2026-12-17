@@ -98,8 +98,12 @@ before creating any cells. Oversized reports are blocked.
 
 Only validated explanations already available for the same finding and evidence
 in this session appear as **AI-assisted, validated**. All others use **Rule-based**
-guidance. Downloading makes no AI request. Formula-like text is prefixed with
-an apostrophe and unsafe control characters appear as visible escapes.
+guidance. Downloading makes no AI request. Formula-like prefixes are neutralized and text stays literal.
+To recover the original text, remove one leading apostrophe if present.
+Then read left to right, taking each doubled backslash as one literal
+backslash and each remaining backslash followed by u and four hexadecimal
+digits as a control character. The export blocks fields longer than 32,767
+characters after escaping.
 
 ## Synthetic engine limitations
 

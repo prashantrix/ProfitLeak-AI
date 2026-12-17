@@ -402,3 +402,21 @@ def test_split_payout_transaction_links():
     assert [r["transaction_id"].value for r in links] == payout["transactions"]
     assert all(r["section"].value == "Bank transaction" and r["ledger"].value is None
                and r["bank"].value is None for r in links)
+
+
+def test_reversible_identifiers_through_csv():
+    def alter(files):
+        files[ORDERS] = files[ORDERS].replace(b"O1,G01,", b"=X,G01,").replace(b"O1,G02,", b"'=X,G02,")
+        files[BANK] = files[BANK].replace(b"B1,", b"A\x01B,").replace(b"B2,", b"A\\u0001B,")
+
+    result = run(GOLDEN, alter)
+    raw = export.build_report(result, **OPTIONS)
+    check_package(raw)
+    book = load_workbook(BytesIO(raw))
+    orders = {row["order_id"].value for row in records(book["Evidence"]) if row["file"].value == ORDERS}
+    assert {"'=X", "''=X"} <= orders
+    links = [row["transaction_id"] for row in records(book["Control totals"])
+             if row["section"].value == "Bank transaction"]
+    assert {r"A\u0001B", r"A\\u0001B"} <= {cell.value for cell in links}
+    assert all(cell.data_type == "s" for cell in links)
+    assert all(cell.data_type != "f" for ws in book for row in ws for cell in row)
