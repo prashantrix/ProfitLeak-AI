@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 2026-12-17 · D08 — [AGENTS.md v2.1](../AGENTS.md) adds CI, scheduled regression, public demo mode and pull-request review to P0. See [ADR-0007](decisions/0007-submission-readiness.md). The reconciliation rules and fixture hashes are unchanged.
+
 - 2026-12-15 · [T02.2](evidence/T02.2.md) — Defined [SYN-INR-v1](DATA_DICTIONARY.md) and [hand-calculated scenarios](WORKED_EXAMPLES.md) for item, payout and bank checks.
 
 - 2026-12-15 · [T02.1](evidence/T02.1.md) — Specified [functional acceptance cases and release targets](SRS.md) and mapped them to planned delivery tasks.

@@ -26,6 +26,10 @@
 | Five-sheet report, numeric INR amounts, evidence and control totals | [Excel export](../engine/export.py) | D07 | test_reopened_report, test_excluded_debits, test_zero_findings, test_large_decimal_numeric_xml, test_complete_export_bytes | [Reopened reports](evidence/D07.md) | PASS |
 | Inert workbook, unmatched entries, repeatability and memory-only generation | [Workbook tests](../tests/test_export.py) | D07 | test_all_text_cells, test_uploaded_text_unmatched_entry_and_missing_credit, test_repeat_memory_only | [Package checks](evidence/D07.md) | PASS |
 | Deferred download and current-session explanation selection | [Streamlit](../app.py) | D07 | test_deferred_download_and_session_guidance, test_wrong_evidence_hash_cannot_supply_guidance | [AppTest](evidence/D07.md) | PASS |
+| Local and public demo modes, clear earlier upload on switch | [App](../app.py) | D08 | test_demo_modes | [Clean-room results](evidence/D08.md) | PASS |
+| Python 3.11 CI and local regression | [ADR-0007](decisions/0007-submission-readiness.md) | D08 | Full suite on push and PR, local test_complete_export_bytes for four datasets | [Verification](evidence/D08.md) | PASS |
+| Hosted weekly regression | [GitHub workflow](../.github/workflows/weekly.yml) | D08 | Record a scheduled or manually dispatched GitHub run before marking PASS | [Review fixes](evidence/PR1.md) | UNVERIFIED |
+| Runnable setup, decision history and timed example | [Evidence pack](CODEX_EVIDENCE.md) | D08 | Fresh clone and public AppTest walkthrough | [Script](DEMO_SCRIPT.md) | PASS |
 
 All three rules met the golden condition before December 20.
 
