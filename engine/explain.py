@@ -65,6 +65,10 @@ def rule_based(f):
     }
 
 
+def public_mode():
+    return os.getenv("PROFITLEAK_PUBLIC") == "1"
+
+
 def configured():
     return all(os.getenv(k, "").strip() for k in ("OPENAI_API_KEY", "OPENAI_MODEL"))
 
@@ -181,6 +185,8 @@ def explain(f, provider=None):
         return unavailable | {"reason": "Evidence is incomplete."}
     payload = _payload(f)
     schema = _schema(payload)
+    if public_mode():
+        return unavailable | {"reason": "Public demo uses rule-based explanations only."}
     try:
         raw = (provider or _request)(deepcopy(payload), deepcopy(schema))
     except TimeoutError:

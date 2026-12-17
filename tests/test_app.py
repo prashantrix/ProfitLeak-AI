@@ -99,6 +99,32 @@ def test_evidence(rule, required):
     assert at.selectbox[-1].value in text(at)
 
 
+@pytest.mark.parametrize("public", [False, True], ids=["normal", "public"])
+def test_demo_modes(monkeypatch, public):
+    if public:
+        monkeypatch.setenv("PROFITLEAK_PUBLIC", "1")
+    at = app()
+    banner = "Public demo, synthetic data only"
+    assert not at.exception and (banner in text(at)) == public
+    assert "Demo dataset (SYNTHETIC)" in (text(at) if public else at.radio(key="source").options)
+    if public:
+        assert not at.radio and not at.file_uploader and "Upload my files" not in text(at)
+    run(at)
+    assert [m.value for m in at.metric] == ["₹303.32", "₹27,056.77", "35"]
+    assert (banner in text(at)) == public
+    if public:
+        assert not at.radio and not at.file_uploader
+    else:
+        at.radio(key="source").set_value("Upload my files").run()
+        assert len(at.file_uploader) == 4 and not at.metric
+        run(upload(at, contents(GOLDEN)))
+        assert at.metric[0].value == "₹25.00"
+        monkeypatch.setenv("PROFITLEAK_PUBLIC", "1")
+        at.run()
+        assert not at.file_uploader and not at.radio and banner in text(at)
+        assert not at.metric and "result" not in at.session_state
+
+
 def test_incomplete_corrupt_and_no_stale_result():
     at = run(app())
     at.radio(key="source").set_value("Upload my files").run()
@@ -247,3 +273,19 @@ def test_explanation_click_cache_and_reset(monkeypatch):
         assert not at.session_state["explanations"] and request.call_count == 2
         next(b for b in at.button if b.label == "Clear results").click().run()
         assert "explanations" not in at.session_state and not at.exception
+
+
+def test_public_reruns_are_offline(monkeypatch):
+    monkeypatch.setenv("PROFITLEAK_PUBLIC", "1")
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-sentinel")
+    monkeypatch.setenv("OPENAI_MODEL", "test-only")
+    with patch("engine.explain._request") as provider:
+        at = app()
+        selected = set()
+        for _ in range(3):
+            run(at)
+            selected.add(at.selectbox[-1].value)
+            assert "Rule-based" in text(at)
+            assert all(b.label != "Ask AI to explain" for b in at.button)
+        assert len(selected) == 1
+        provider.assert_not_called()

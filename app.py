@@ -96,10 +96,15 @@ def run(demo, uploads, defaults, options):
         progress.empty()
 
 
-def sidebar(defaults):
+def sidebar(defaults, public):
     st.header(":primary[:material/finance_mode:] ProfitLeak AI", anchor=False)
-    source = st.radio("Data source", [SOURCE, "Upload my files"], key="source", on_change=clear_result)
-    demo = source == SOURCE
+    if public:
+        st.caption("Data source")
+        st.text(SOURCE)
+        demo = True
+    else:
+        source = st.radio("Data source", [SOURCE, "Upload my files"], key="source", on_change=clear_result)
+        demo = source == SOURCE
     uploads = {}
     if not demo:
         st.caption("Synthetic CSVs only · 20 MiB per file. Files clear after each attempt.")
@@ -218,6 +223,9 @@ def explanation(finding):
     st.subheader("Explanation", anchor=False)
     show_guidance(ex.rule_based(finding))
     st.caption("AI explains verified findings. It does not detect or calculate.")
+    if ex.public_mode():
+        st.caption("Public demo · Rule-based explanations only.")
+        return
     if not ex.configured():
         st.caption("AI unavailable · Local API key or model is missing.")
         return
@@ -366,8 +374,15 @@ def main():
     """)
     st.session_state.setdefault("epoch", 0)
     defaults = json.loads((DEMO / "manifest.json").read_bytes())
+    public = ex.public_mode()
+    if st.session_state.get("public_mode", False) != public:
+        clear_result()
+        st.session_state.epoch += 1
+    st.session_state.public_mode = public
+    if public:
+        st.info("Public demo, synthetic data only")
     with st.sidebar:
-        demo, ready = sidebar(defaults)
+        demo, ready = sidebar(defaults, public)
     with st.container(horizontal=True, vertical_alignment="center"):
         st.title("Settlement review", anchor=False)
         st.space("stretch")
