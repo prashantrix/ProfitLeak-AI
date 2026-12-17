@@ -85,7 +85,13 @@ def _summary(s, demo, run_date):
     yield "Currency", s["currency"]
     fees = s["overcharges_by_rule"]
     yield "Overcharges", s["overcharges"], fees["REC-002"], fees["REC-006"]
-    yield "Unpaid exposure pending review", s["unpaid_exposure_pending_review"]
+    incomplete = s["absence_check_incomplete"]
+    yield "Unpaid exposure pending review", "not determined" if incomplete else s["unpaid_exposure_pending_review"]
+    yield "Absence check complete", "No" if incomplete else "Yes"
+    yield "INSUFFICIENT", s["by_status"].get("INSUFFICIENT", 0)
+    for issue in s["issues"]:
+        if issue["kind"] == "quarantined":
+            yield "Quarantined", f"{issue['file']} row {issue['row']} — {issue['reason']}"
     yield "What this does not prove", LIMITATIONS
     for key in ("RULES_VERSION", "run_id", "coverage_start", "coverage_end", "as_of"):
         yield key, ctx[key]

@@ -71,6 +71,7 @@ def test_reopened_report(root):
         assert_money(summary[key][0], ctx[key])
     assert_money(summary["Overcharges"][0], s["overcharges"])
     assert_money(summary["Unpaid exposure pending review"][0], s["unpaid_exposure_pending_review"])
+    assert summary["Absence check complete"][0].value == "Yes"
     assert summary["UNVERIFIED_RETURN"][0].value == s["unverified_return_count"]
     findings = records(book["Findings"])
     sources = iter(records(book["Evidence"]))
@@ -247,3 +248,22 @@ def test_repeat_memory_only(tmp_path, monkeypatch):
     check_package(a)
     assert [list(ws.values) for ws in load_workbook(BytesIO(a))] == [
         list(ws.values) for ws in load_workbook(BytesIO(b))]
+
+
+def test_incomplete_absence_withholds_exposure():
+    def missing_key(files):
+        files[LEDGER] = files[LEDGER].rstrip(b"\r\n") + (
+            b"\nE101,SYNTHETIC-P1,2026-08-12,,SALE,10.00,INR,\n"
+        )
+
+    result = run(GOLDEN, missing_key)
+    assert result.summary["absence_check_incomplete"]
+    rows = list(reopen(result, demo=False)["Summary"].values)
+    values = {key: value for key, value, *_ in rows}
+    assert values["Absence check complete"] == "No"
+    assert values["Unpaid exposure pending review"] == "not determined"
+    assert values["INSUFFICIENT"] == result.summary["by_status"]["INSUFFICIENT"] == 2
+    issue = next(i for i in result.summary["issues"] if i["kind"] == "quarantined")
+    assert f"{LEDGER} row {issue['row']}" in values["Quarantined"]
+    assert issue["reason"] in values["Quarantined"]
+    assert "order_item_id" in values["Quarantined"]
