@@ -1,18 +1,45 @@
 # ProfitLeak AI
 
-Find it. Investigate it. Recover it.
+## Quick start
 
-ProfitLeak AI compares synthetic orders, settlement postings and bank credits using deterministic INR rules. The local Streamlit app lets you inspect candidate findings and their source rows.
+ProfitLeak AI checks fictional INR orders against settlement entries and bank credits.
+Pick a candidate, follow its source rows and verify the arithmetic.
+See the [Codex evidence pack](docs/CODEX_EVIDENCE.md) and [three-minute walkthrough](docs/DEMO_SCRIPT.md).
 
-## Run the app
+Use Python 3.11. Extract the [runnable source ZIP](https://github.com/prashantrix/ProfitLeak-AI/archive/refs/heads/feature/submission-ready.zip)
+or clone the [review branch](https://github.com/prashantrix/ProfitLeak-AI/tree/feature/submission-ready).
+Open the folder containing `app.py`. The third command checks both interface modes. No API key is required.
 
-From the repository root with Python 3.11, use a virtual environment. In PowerShell run
+### PowerShell
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-ui.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B -m pytest -q tests/test_app.py::test_demo_modes
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
+
+### Bash
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -B -m pytest -q tests/test_app.py::test_demo_modes
+.venv/bin/python -m streamlit run app.py
+```
+
+On the Windows clean-room machine, pip 24.0 needed the system certificate store.
+If you see `CERTIFICATE_VERIFY_FAILED` with that version, set
+`$env:PIP_USE_FEATURE = "truststore"` in PowerShell before retrying the install.
+Keep TLS verification enabled.
+
+## Run the app
+
+To restrict the demo to the bundled data, set `$env:PROFITLEAK_PUBLIC = "1"`
+in PowerShell or `export PROFITLEAK_PUBLIC=1` in Bash before starting Streamlit.
+Confirm **Public demo, synthetic data only** appears and the upload option is absent.
+The flag controls the app UI. The server still binds to localhost. Leave the variable
+unset for the default local workflow.
 
 Open [the local app](http://127.0.0.1:8501), keep **Demo dataset (SYNTHETIC)**
 selected and press **Run reconciliation**. Use the rule and evidence filters,
@@ -20,7 +47,7 @@ then choose an ID in **Evidence for finding**. Expand **Key fields · full sourc
 to read every field without horizontal scrolling. Use **Sort by**
 for exact numeric ordering. A dash means the amount is unknown.
 
-**Upload my files** accepts four synthetic UTF-8 CSVs, up to 20 MiB each.
+In default mode **Upload my files** accepts four synthetic UTF-8 CSVs, up to 20 MiB each.
 Use the [demo](datasets/synthetic/demo) as the format example for orders,
 settlements, bank transactions and the fee rate card. Check the
 [CSV policy](docs/DATA_DICTIONARY.md#current-synthetic-1-csv-loading-policy).
@@ -62,7 +89,7 @@ response or provider failure leaves the rule-based guidance visible. Each
 result stays in session memory for that finding and evidence until the run clears.
 
 The test suite uses mocks by default. For a single optional synthetic request
-with both variables set, install pytest in the same environment and run
+with both variables set, run
 
 ```powershell
 $env:PROFITLEAK_LIVE = "1"
@@ -72,7 +99,13 @@ Remove-Item Env:PROFITLEAK_LIVE
 
 Run the UI tests with `python -B -m pytest tests/test_app.py -q` in that environment.
 
-## Synthetic engine limitations
+## Known limitations
+
+- Synthetic data only. The single fictional SynthMart India format has no real marketplace validation.
+- Three rules run. REC-001 checks missing settlement, REC-002 checks commission and shipping charges, and REC-006 checks excess deductions for a verified return.
+- Payouts and bank credits match only by exact reference after trimming. Amounts and dates alone cannot establish a match.
+- AI explanations are optional. The offline engine and rule-based guidance work without a provider.
+- The public demo setting removes the upload interface. It provides no authentication or multi-user isolation.
 
 REC-002 and REC-006 have a **₹1.00 blind spot** per fee component or verified
 return. Excess up to and including ₹1.00 produces no finding, even when small
@@ -81,7 +114,18 @@ allowance flags the full ₹1.01. Unverified deductions appear separately for re
 REC-001 unpaid exposure remains pending review because a later credit may arrive.
 These synthetic results do not establish recovered cash or marketplace accuracy.
 
-## Start here
+## Verification and license
+
+Run `python -B -m pytest -q -rs` with the virtual environment active for the full suite.
+[CI](.github/workflows/ci.yml) runs it on pushes and pull requests.
+[Weekly regression](.github/workflows/weekly.yml) checks the complete golden,
+demo, heldout and heldout2 exports against their pinned hashes. Run it locally
+with `python -B -m pytest -q tests/test_robustness.py::test_complete_export_bytes`.
+
+Released under the [MIT license](LICENSE). See the [Codex evidence pack](docs/CODEX_EVIDENCE.md)
+for the branch history and verification status.
+
+## Project records
 
 Use the [governance guide](docs/GOVERNANCE.md) for the baseline inventory, change reviews and templates.
 
