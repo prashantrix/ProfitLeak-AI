@@ -103,8 +103,6 @@ def test_evidence(rule, required):
 def test_demo_modes(monkeypatch, public):
     if public:
         monkeypatch.setenv("PROFITLEAK_PUBLIC", "1")
-    else:
-        monkeypatch.delenv("PROFITLEAK_PUBLIC", raising=False)
     at = app()
     banner = "Public demo, synthetic data only"
     assert not at.exception and (banner in text(at)) == public
