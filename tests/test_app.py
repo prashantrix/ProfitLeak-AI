@@ -320,3 +320,10 @@ def test_unsafe_excel_amount_blocks_download_only():
         run(at)
         assert "Excel export blocked" not in text(at)
         button.assert_called_once()
+
+
+def test_sheet_limit_shows_warning_without_download():
+    with patch("engine.export.MAX_SHEET_ROWS", 30), patch.object(DeltaGenerator, "download_button") as button:
+        at = run(app())
+        assert at.metric and "Excel export blocked" in text(at) and "30 row limit" in text(at)
+        button.assert_not_called()

@@ -74,7 +74,9 @@ def test_reopened_report(root):
     assert summary["Absence check complete"][0].value == "Yes"
     assert summary["UNVERIFIED_RETURN"][0].value == s["unverified_return_count"]
     findings = records(book["Findings"])
-    sources = iter(records(book["Evidence"]))
+    evidence = records(book["Evidence"])
+    sources = iter(evidence)
+    source_lines = {}
     for f, row in zip(result.findings.to_dict("records"), findings, strict=True):
         for k in ("finding_id", "order_item_id", "RULES_VERSION", "evidence_state"):
             assert row[k].value == f[k]
@@ -87,10 +89,24 @@ def test_reopened_report(root):
         assert "Hypothesis" in row["explanation"].value and row["review_checks"].value
         if f["absence_query"]:
             assert "0 matches" in row["absence_query"].value
-        for src in f["evidence"]:
-            e = next(sources)
-            assert e["finding_id"].value == f["finding_id"]
-            assert (e["file"].value, e["csv_row"].value) == (src["file"], src["row"])
+        for i, src in enumerate(f["evidence"], 1):
+            fields = src["fields"]
+            if src["file"] == LEDGER:
+                is_return = fields["entry_type"] in {"RETURN_DEDUCTION", "REFUND"}
+                if f["rule_id"] == "REC-006":
+                    if not is_return or fields["return_id"] != f["return_id"]:
+                        continue
+                elif is_return:
+                    continue
+            link = next(sources)
+            assert link["finding_id"].value == f["finding_id"]
+            assert link["evidence_id"].value == f"E{i}"
+            key = (src["file"], src["row"])
+            assert (link["file"].value, link["csv_row"].value) == key
+            line = link["source_line"].value
+            assert line == source_lines.setdefault(key, line)
+            e = evidence[line - 2]
+            assert (e["file"].value, e["csv_row"].value) == key
             for key, value in src["fields"].items():
                 if key in ("amount", "shipping_fee", "item_proceeds", "commission_percent"):
                     assert_money(e[key], value)
@@ -301,3 +317,42 @@ def test_all_item_controls_and_links():
     assert [(r["file_or_id"].value, r["entry_id"].value) for r in links] == [
         (key, entry) for key, item in result.items.items() for entry in item["entries"]]
     assert all(r[k].value is None for r in links for k in ("expected", "actual", "delta"))
+
+
+def test_many_returns_are_scoped_before_cell_creation():
+    def many(files):
+        header = files[LEDGER].splitlines()[0]
+        files[LEDGER] = header + b"\n" + b"".join(
+            (f"F{i},SYNTHETIC-P1,2026-08-12,G03,REFUND,-10.00,INR,V{i}\n"
+             f"D{i},SYNTHETIC-P1,2026-08-12,G03,RETURN_DEDUCTION,-40.00,INR,V{i}\n").encode()
+            for i in range(725)
+        )
+
+    result = run(GOLDEN, many)
+    findings = result.findings[result.findings.rule_id == "REC-006"].to_dict("records")
+    assert len(findings) == 725
+    assert sum(len(f["evidence"]) for f in findings) == 1_051_975
+    links = list(export._evidence(findings))
+    assert len(links) == 725 * 3
+    assert len({row[5] for row in links}) == 1451  # One shared order plus 1,450 postings.
+    for i, f in enumerate(findings):
+        group = links[i * 3:i * 3 + 3]
+        assert {row[0] for row in group} == {f["finding_id"]}
+        assert {row[3] for row in group} == {"RETURNED_PARTIAL", "REFUND", "RETURN_DEDUCTION"}
+        assert {row[6 + export.SOURCE_FIELDS.index("return_id")] for row in group
+                if row[1] == LEDGER} == {f["return_id"]}
+    with patch("engine.export.Workbook") as workbook:
+        export.preflight(result, **OPTIONS)
+        workbook.assert_not_called()
+
+
+def test_sheet_limit_includes_header_and_blocks_before_cells():
+    from itertools import repeat
+
+    assert export.MAX_SHEET_ROWS == 1_048_576
+    result = run(GOLDEN)
+    with patch("engine.export._evidence", return_value=repeat((), export.MAX_SHEET_ROWS)), \
+            patch("engine.export.Workbook") as workbook, \
+            pytest.raises(export.ExportLimit, match="Evidence.*1,048,576"):
+        export.build_report(result, **OPTIONS)
+    workbook.assert_not_called()

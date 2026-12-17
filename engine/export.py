@@ -1,5 +1,6 @@
 """Value-only XLSX export of a single reconciliation run, with no filesystem staging."""
 import re
+from collections import defaultdict
 from decimal import Decimal
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -15,6 +16,7 @@ from .inputs import AMOUNTS, CARD, COLUMNS, LEDGER, ORDERS, money
 
 LIMITATIONS = ("Findings are candidates for human review. No dispute is sent. Real marketplace rules "
                "are unverified. The results do not establish a loss or a payment.")
+MAX_SHEET_ROWS = 1_048_576
 SOURCE_FIELDS = tuple(dict.fromkeys(k for name in (ORDERS, LEDGER, CARD) for k in COLUMNS[name].split()))
 CONTROLS = re.compile(r"[\x00-\x09\x0b-\x1f\x7f-\x9f\ufffe\uffff]")
 WRAP = Alignment(wrap_text=True, vertical="top")
@@ -136,12 +138,48 @@ def _fields(row, keys):
         yield money(value) if value is not None and key in AMOUNTS else value
 
 
+def _return_index(rows):
+    # REC-006 findings for an item share the order and the same ordered ledger.
+    # Preserve original E numbers so citations from the session still resolve.
+    order = []
+    events = defaultdict(list)
+    for i, row in enumerate(rows, 1):
+        fields = row["fields"]
+        if row["file"] == ORDERS:
+            order.append((i, row))
+        elif fields.get("entry_type") in {"REFUND", "RETURN_DEDUCTION"}:
+            events[fields["return_id"]].append((i, row))
+    return order, events
+
+
 def _evidence(findings):
+    events_by_item = {}
+    first_row = {}
+    line = 1
     for f in findings:
-        for i, row in enumerate(f["evidence"], 1):
+        if f["rule_id"] == "REC-006":
+            item = f["order_item_id"]
+            if item not in events_by_item:
+                events_by_item[item] = _return_index(f["evidence"])
+            order, events = events_by_item[item]
+            links = order + events[f["return_id"]]
+        else:
+            links = enumerate(f["evidence"], 1)
+        seen = set()
+        for i, row in links:
             fields = row["fields"]
             kind = fields.get("entry_type") or fields.get("status") or "RATE"
-            yield (f["finding_id"], row["file"], row["row"], kind, f"E{i}", *_fields(row, SOURCE_FIELDS))
+            if f["rule_id"] == "REC-002" and kind in {"REFUND", "RETURN_DEDUCTION"}:
+                continue
+            key = row["file"], row["row"]
+            if key in seen:
+                continue
+            seen.add(key)
+            line += 1
+            source_line = first_row.setdefault(key, line)
+            # Shared source fields appear once. Every finding retains its own citation.
+            details = _fields(row, SOURCE_FIELDS) if source_line == line else ()
+            yield (f["finding_id"], *key, kind, f"E{i}", source_line, *details)
 
 
 def _unverified(s):
@@ -187,7 +225,7 @@ def _sheets(result, demo, run_date, explanations):
             "component", "return_id"), _findings(findings, explanations),
            {"finding_id": 38, "explanation_source": 25, "explanation": 72, "review_checks": 50,
             "absence_query": 48, "component": 24})
-    yield ("Evidence", ("finding_id", "file", "csv_row", "record_type", "evidence_id", *SOURCE_FIELDS),
+    yield ("Evidence", ("finding_id", "file", "csv_row", "record_type", "evidence_id", "source_line", *SOURCE_FIELDS),
            _evidence(findings), {"finding_id": 38, "file": 24, "record_type": 24, "entry_type": 24})
     yield ("Unverified returns", ("classification", "file", "csv_row", *COLUMNS[LEDGER].split()),
            _unverified(s), {"classification": 26, "file": 24, "entry_type": 24})
@@ -201,7 +239,12 @@ def _sheets(result, demo, run_date, explanations):
 def preflight(result, *, demo, run_date, explanations=None):
     """Validate the same projected rows used by the writer, before creating any cells."""
     for title, headers, rows, _ in _sheets(result, demo, run_date, explanations):
-        for row in rows:
+        for line, row in enumerate(rows, 2):  # Include the header in Excel's row limit.
+            if line > MAX_SHEET_ROWS:
+                raise ExportLimit(
+                    f"Excel export blocked. {title} exceeds the {MAX_SHEET_ROWS:,} row limit "
+                    "including the header. Review the run in the app."
+                )
             for name, value in zip(headers, row):
                 if isinstance(value, Decimal):
                     # Ignore insignificant trailing zeros, but cap the integer magnitude too.

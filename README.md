@@ -82,7 +82,7 @@ The report includes the full run, even when the table is filtered.
 | --- | --- |
 | Summary | Run date, coverage, rule version, rate card hash, input counts, candidate totals and limitations |
 | Findings | Amounts in INR, explanations, review checks and any absence query |
-| Evidence | Source files, CSV row numbers and individual fields linked by finding ID |
+| Evidence | Finding and evidence IDs, source files and CSV row numbers. Follow source_line to the Evidence row with the shared fields. |
 | Unverified returns | Excluded debit rows that need verification |
 | Control totals | Input counts, unmatched entries, payouts, bank credits, item status, amounts and entry links |
 
@@ -91,6 +91,10 @@ to unpaid exposure pending review. Unknown amounts remain blank. Amounts are
 numeric values with two displayed decimals. If an amount or total exceeds
 15 significant digits or 15 integer digits, the app blocks the download
 and keeps the reconciliation available for review.
+
+Return links cover the order and that event’s refund and deduction rows.
+The app checks each worksheet against the 1,048,576-row limit including the header
+before creating any cells. Oversized reports are blocked.
 
 Only validated explanations already available for the same finding and evidence
 in this session appear as **AI-assisted, validated**. All others use **Rule-based**
