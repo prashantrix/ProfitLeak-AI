@@ -23,6 +23,9 @@
 | Minimal payload, strict validation, missing configuration, timeout and safe rejection | [Provider tests](../tests/test_explain.py) | D06 | test_minimized_request_and_sdk_options, test_missing_config, test_reject, test_safe_failure, test_incomplete_evidence_stays_offline | [Mock results](evidence/D06.md) | PASS |
 | Single selector, expanded fields, explicit request, session cache and reset | [Streamlit](../app.py) | D06 | test_offline_guidance_and_full_rows, test_explanation_click_cache_and_reset | [AppTest](evidence/D06.md) | PASS |
 | Optional live synthetic request | [Local configuration](../README.md#configure-optional-explanations-locally) | D06 | test_live_synthetic | [No key or model configured](evidence/D06.md) | UNVERIFIED |
+| Five-sheet report, numeric INR amounts, evidence and control totals | [Excel export](../engine/export.py) | D07 | test_reopened_report, test_excluded_debits, test_zero_findings, test_large_decimal_numeric_xml, test_complete_export_bytes | [Reopened reports](evidence/D07.md) | PASS |
+| Inert workbook, unmatched entries, repeatability and memory-only generation | [Workbook tests](../tests/test_export.py) | D07 | test_all_text_cells, test_uploaded_text_unmatched_entry_and_missing_credit, test_repeat_memory_only | [Package checks](evidence/D07.md) | PASS |
+| Deferred download and current-session explanation selection | [Streamlit](../app.py) | D07 | test_deferred_download_and_session_guidance, test_wrong_evidence_hash_cannot_supply_guidance | [AppTest](evidence/D07.md) | PASS |
 
 All three rules met the golden condition before December 20.
 

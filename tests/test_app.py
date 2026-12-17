@@ -1,12 +1,15 @@
 """D05 exercises the actual Streamlit widgets against synthetic CSV bytes."""
 import json
 import os
+from io import BytesIO
 from pathlib import Path
 import tempfile
 import tomllib
 from unittest.mock import patch
 
 import pytest
+from openpyxl import load_workbook
+from streamlit.delta_generator import DeltaGenerator
 from streamlit.testing.v1 import AppTest
 
 import engine
@@ -247,3 +250,60 @@ def test_explanation_click_cache_and_reset(monkeypatch):
         assert not at.session_state["explanations"] and request.call_count == 2
         next(b for b in at.button if b.label == "Clear results").click().run()
         assert "explanations" not in at.session_state and not at.exception
+
+
+def test_deferred_download_and_session_guidance(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-sentinel")
+    monkeypatch.setenv("OPENAI_MODEL", "test-only")
+    from engine import export
+
+    button = DeltaGenerator.download_button
+    downloads = []
+
+    def capture(widget, label, **kwargs):
+        assert label == "Download Excel report" and kwargs["on_click"] == "ignore"
+        assert kwargs["file_name"] == "ProfitLeak-report.xlsx"
+        downloads.append(kwargs["data"])
+        return button(widget, label, **kwargs)
+
+    def valid(payload, schema):
+        p = schema["properties"]
+        fields = p["hypotheses"]["items"]["properties"]
+        return json.dumps(dict(observations=payload["observations"],
+                               hypotheses=[{k: v["enum"][-1] for k, v in fields.items()}],
+                               recommended_checks=p["recommended_checks"]["items"]["enum"][-1:],
+                               limitations=p["limitations"]["items"]["enum"]))
+
+    def download():
+        book = load_workbook(BytesIO(downloads[-1]()))
+        sheet = iter(book["Findings"].values)
+        headers = next(sheet)
+        return {r[0]: dict(zip(headers, r)) for r in sheet}
+
+    monkeypatch.setattr(DeltaGenerator, "download_button", capture)
+    with patch("engine.export.build_report", wraps=export.build_report) as build, \
+            patch("engine.explain._request", side_effect=valid) as request:
+        at = run(app())
+        assert export.LIMITATIONS in text(at)
+        assert downloads and callable(downloads[-1])
+        selected = at.selectbox[-1].value
+        next(b for b in at.button if b.label == "Ask AI to explain").click().run()
+        assert "AI-assisted, validated" in text(at)
+        build.assert_not_called()
+        rows = download()
+        assert rows[selected]["explanation_source"] == "AI-assisted, validated"
+        cached = next(iter(at.session_state["explanations"].values()))
+        assert cached["hypotheses"][0]["text"] in rows[selected]["explanation"]
+        assert rows[selected]["review_checks"] == cached["recommended_checks"][0]
+        assert len(rows) == len(at.session_state["result"].findings)
+        assert all(row["explanation_source"] == "Rule-based" for k, row in rows.items() if k != selected)
+        request.assert_called_once()
+        at.selectbox[-1].select_index(1).run()
+        request.side_effect = None
+        request.return_value = "invalid JSON"
+        next(b for b in at.button if b.label == "Ask AI to explain").click().run()
+        assert "AI output rejected" in text(at)
+        assert download()[at.selectbox[-1].value]["explanation_source"] == "Rule-based"
+        run(at)
+        assert download()[selected]["explanation_source"] == "Rule-based"
+        assert build.call_count == 3 and request.call_count == 2

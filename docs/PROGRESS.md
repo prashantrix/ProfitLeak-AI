@@ -12,10 +12,13 @@ AGENTS.md v2.0 replaces the historical gates below. Use the D-series tasks for c
 | D04 Input robustness and benchmark variance | D03 engine | PASS | [Perturbations, four export hashes and five benchmark samples](evidence/D04.md) |
 | D05 Streamlit UI and evidence viewer | D04 validation | PASS | [120 tests, browser checks and screenshots](evidence/D05.md) |
 | D06 Explanations and offline fallback | D05 | PASS | [144 passed, 1 conditional live test skipped](evidence/D06.md) · Dec 24–25 |
-| D07 Excel export | D06 | NOT_STARTED | Dec 24–25 |
+| D07 Excel export | D06 | PASS | [160 passed, 1 conditional live test skipped](evidence/D07.md) · Dec 24–25 |
 | D08 Demo video and README | D07 | NOT_STARTED | Dec 26 |
 | D09 Buffer | D08 | NOT_STARTED | Dec 27 |
 | D10 Submit | D09 and explicit submission approval | NOT_STARTED | Dec 28 |
+
+D07 adds [in-memory Excel downloads](../README.md#download-an-excel-report) for the current run.
+Reopened golden and demo amounts matched the engine. All four export hashes stayed unchanged.
 
 D06 adds rule-based guidance for all three rules and optional, click-only AI review.
 Offline validation and mocked SDK checks passed. Live provider behavior is unverified

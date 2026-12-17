@@ -72,6 +72,30 @@ Remove-Item Env:PROFITLEAK_LIVE
 
 Run the UI tests with `python -B -m pytest tests/test_app.py -q` in that environment.
 
+## Download an Excel report
+
+Run reconciliation, then select **Download Excel report**. The app builds
+`ProfitLeak-report.xlsx` in memory on click. Your browser handles saving the file.
+The report includes the full run, even when the table is filtered.
+
+| Sheet | What to review |
+| --- | --- |
+| Summary | Run date, coverage, rule version, rate card hash, input counts, candidate totals and limitations |
+| Findings | Amounts in INR, explanations, review checks and any absence query |
+| Evidence | Source files, CSV row numbers and individual fields linked by finding ID |
+| Unverified returns | Excluded debit rows that need verification |
+| Control totals | Input counts, unmatched entries, payouts and bank credits |
+
+REC-002 and REC-006 deltas make up overcharges. REC-001 contributes expected net
+to unpaid exposure pending review. Unknown amounts remain blank. Amounts are
+numeric values with two displayed decimals. Spreadsheet readers can round
+values beyond 15 significant digits. Use the original evidence for those amounts.
+
+Only validated explanations already available for the same finding and evidence
+in this session appear as **AI-assisted, validated**. All others use **Rule-based**
+guidance. Downloading makes no AI request. Formula-like text is prefixed with
+an apostrophe and unsafe control characters appear as visible escapes.
+
 ## Synthetic engine limitations
 
 REC-002 and REC-006 have a **₹1.00 blind spot** per fee component or verified
