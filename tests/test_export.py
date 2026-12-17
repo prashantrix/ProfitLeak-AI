@@ -382,3 +382,23 @@ def test_unverified_signed_evidence(amounts):
         amount = Decimal(src["fields"]["amount"])
         assert_money(row["amount"], amount)
         assert row["movement"].value == ("DEBIT" if amount < 0 else "OFFSET")
+
+
+def test_split_payout_transaction_links():
+    def split(files):
+        files[BANK] = files[BANK].splitlines()[0] + b"\n" + b"".join(
+            f"TXN{i:05},2026-08-13,0.10,INR,SYNTHETIC-P1,Test\n".encode() for i in range(4096)
+        )
+
+    result = run(GOLDEN, split)
+    payout = result.summary["payouts"]["SYNTHETIC-P1"]
+    controls = records(reopen(result)["Control totals"])
+    rows = [row for row in controls if row["file_or_id"].value == "SYNTHETIC-P1"]
+    total, *links = rows
+    assert total["section"].value == "Payout" and total["transaction_id"].value is None
+    assert_money(total["ledger"], payout["ledger"])
+    assert_money(total["bank"], Decimal("409.60"))
+    assert len(links) == 4096
+    assert [r["transaction_id"].value for r in links] == payout["transactions"]
+    assert all(r["section"].value == "Bank transaction" and r["ledger"].value is None
+               and r["bank"].value is None for r in links)

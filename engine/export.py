@@ -196,8 +196,9 @@ def _controls(s, items):
         yield ("Input", name, counts["loaded"], counts["used"], counts["duplicate_export"], counts["quarantined"])
     yield "Total", "All payouts", None, None, None, None, s["ledger_total"], s["bank_total"]
     for ref, item in s["payouts"].items():
-        yield ("Payout", ref, None, None, None, None, item["ledger"], item["bank"],
-               item["status"], "\n".join(item["transactions"]))
+        yield "Payout", ref, None, None, None, None, item["ledger"], item["bank"], item["status"]
+        for txn in item["transactions"]:
+            yield "Bank transaction", ref, None, None, None, None, None, None, None, txn
     if not s["payouts"]:
         yield "Payout", "none"
     for entry in s["unmatched_entry_ids"] or ["none"]:
@@ -235,9 +236,9 @@ def _sheets(result, demo, run_date, explanations):
            _unverified(s), {"classification": 26, "file": 24, "entry_type": 24, "exclusion_reason": 48})
     yield ("Control totals",
            ("section", "file_or_id", "loaded", "used", "duplicate_export", "quarantined",
-            "ledger", "bank", "status", "transactions", "expected", "actual", "delta", "entry_id"),
+            "ledger", "bank", "status", "transaction_id", "expected", "actual", "delta", "entry_id"),
            _controls(s, result.items),
-           {"section": 22, "file_or_id": 30, "transactions": 36})
+           {"section": 22, "file_or_id": 30, "transaction_id": 36})
 
 
 def preflight(result, *, demo, run_date, explanations=None):
