@@ -356,3 +356,29 @@ def test_sheet_limit_includes_header_and_blocks_before_cells():
             pytest.raises(export.ExportLimit, match="Evidence.*1,048,576"):
         export.build_report(result, **OPTIONS)
     workbook.assert_not_called()
+
+
+@pytest.mark.parametrize("amounts", [("20.00",), ("-40.00", "20.00")], ids=["credit", "mixed"])
+def test_unverified_signed_evidence(amounts):
+    def alter(files):
+        files[LEDGER] = files[LEDGER].rstrip(b"\r\n") + b"\n" + b"".join(
+            f"UR{i},SYNTHETIC-P1,2026-08-12,G03,RETURN_DEDUCTION,{value},INR,NOREFUND\n".encode()
+            for i, value in enumerate(amounts)
+        )
+
+    baseline = run(GOLDEN).summary
+    result = run(GOLDEN, alter)
+    assert result.summary["unverified_return_count"] == 1
+    for key in ("by_rule", "overcharges", "unpaid_exposure_pending_review"):
+        assert result.summary[key] == baseline[key]
+    case = result.summary["unverified_returns"][0]
+    rows = records(reopen(result)["Unverified returns"])
+    assert len(rows) == len(amounts)
+    assert {row["case_id"].value for row in rows} == {"UR-000001"}
+    for row, src in zip(rows, case["evidence"], strict=True):
+        assert row["entry_id"].value == src["fields"]["entry_id"]
+        assert row["csv_row"].value == src["row"]
+        assert row["exclusion_reason"].value == case["reason"]
+        amount = Decimal(src["fields"]["amount"])
+        assert_money(row["amount"], amount)
+        assert row["movement"].value == ("DEBIT" if amount < 0 else "OFFSET")

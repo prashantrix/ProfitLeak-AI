@@ -183,9 +183,12 @@ def _evidence(findings):
 
 
 def _unverified(s):
-    for case in s["unverified_returns"]:
-        for row in case["debit_rows"]:
-            yield (case["classification"], row["file"], row["row"], *_fields(row, COLUMNS[LEDGER].split()))
+    for index, case in enumerate(s["unverified_returns"], 1):
+        debits = {row["row"] for row in case["debit_rows"]}
+        for row in case["evidence"]:
+            movement = "DEBIT" if row["row"] in debits else "OFFSET"
+            yield (case["classification"], f"UR-{index:06d}", movement, case["reason"],
+                   row["file"], row["row"], *_fields(row, COLUMNS[LEDGER].split()))
 
 
 def _controls(s, items):
@@ -227,8 +230,9 @@ def _sheets(result, demo, run_date, explanations):
             "absence_query": 48, "component": 24})
     yield ("Evidence", ("finding_id", "file", "csv_row", "record_type", "evidence_id", "source_line", *SOURCE_FIELDS),
            _evidence(findings), {"finding_id": 38, "file": 24, "record_type": 24, "entry_type": 24})
-    yield ("Unverified returns", ("classification", "file", "csv_row", *COLUMNS[LEDGER].split()),
-           _unverified(s), {"classification": 26, "file": 24, "entry_type": 24})
+    yield ("Unverified returns", ("classification", "case_id", "movement", "exclusion_reason",
+                                   "file", "csv_row", *COLUMNS[LEDGER].split()),
+           _unverified(s), {"classification": 26, "file": 24, "entry_type": 24, "exclusion_reason": 48})
     yield ("Control totals",
            ("section", "file_or_id", "loaded", "used", "duplicate_export", "quarantined",
             "ledger", "bank", "status", "transactions", "expected", "actual", "delta", "entry_id"),

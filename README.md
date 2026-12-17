@@ -83,7 +83,7 @@ The report includes the full run, even when the table is filtered.
 | Summary | Run date, coverage, rule version, rate card hash, input counts, candidate totals and limitations |
 | Findings | Amounts in INR, explanations, review checks and any absence query |
 | Evidence | Finding and evidence IDs, source files and CSV row numbers. Follow source_line to the Evidence row with the shared fields. |
-| Unverified returns | Excluded debit rows that need verification |
+| Unverified returns | Excluded cases with signed debits, offsets and the reason for exclusion |
 | Control totals | Input counts, unmatched entries, payouts, bank credits, item status, amounts and entry links |
 
 REC-002 and REC-006 deltas make up overcharges. REC-001 contributes expected net
