@@ -101,12 +101,15 @@ Use sanitized records under `docs/evidence/<task-id>.md` with time, revision, en
 | ID | Dates in December 2026 | Deliverable | Acceptance evidence |
 | --- | --- | --- | --- |
 | D01 | Dec 15–16 | Synthetic data generator and hand-calculated golden fixture with labelled planted errors | Repeatable seed, documented synthetic rate card, independent expected matches, findings, controls and signed totals |
-| D02 | Dec 17–20 | Matching engine, REC-001, REC-002 and REC-006 with pytest against the fixture | Exact comparison with golden results and recorded scope decision at the Dec 20 gate |
-| D03 | Dec 21–23 | Streamlit upload, results and evidence views | Demonstrate the three-file flow, synchronous progress, controlled failures and traceable findings |
-| D04 | Dec 24–25 | AI explanations with rule-based fallback and Excel export | Demonstrate grounded output, offline fallback and reopened workbook matching run totals |
-| D05 | Dec 26 | Demo video and README | Reproducible demo instructions and video showing synthetic data, supported rules and limitations |
-| D06 | Dec 27 | Buffer | Address outstanding issues within approved scope and rerun affected checks, or record that the buffer was unused |
-| D07 | Dec 28 | Submit | Verify the final package and submission requirements. Submit only with explicit authorization and record actual confirmation. |
+| D02 | Dec 17–20 | Matching engine, REC-001 and REC-002 | Exact scoped golden comparison with pytest |
+| D03 | Dec 17–20 | REC-006 and three-rule totals | Full golden comparison, fresh held-out evaluation and recorded scope decision at the Dec 20 gate |
+| D04 | Dec 17–20 | Input robustness and benchmark variance | Perturbation checks, unchanged fixture outputs and measured runs |
+| D05 | Dec 21–23 | Streamlit upload, results and evidence views | Demonstrate the three-file flow, synchronous progress, controlled failures and traceable findings |
+| D06 | Dec 24–25 | AI explanations with rule-based fallback | Demonstrate grounded output and offline fallback |
+| D07 | Dec 24–25 | Excel export | Reopened workbook matching run totals |
+| D08 | Dec 26 | Demo video and README | Reproducible demo instructions and video showing synthetic data, supported rules and limitations |
+| D09 | Dec 27 | Buffer | Address outstanding issues within approved scope and rerun affected checks, or record that the buffer was unused |
+| D10 | Dec 28 | Submit | Verify the final package and submission requirements. Submit only with explicit authorization and record actual confirmation. |
 
 **Dec 20 gate.** If the engine has not passed the golden fixture by the end of Dec 20, cut detection scope to **REC-001 and REC-002 only**. Disable REC-006 for the demo, retain its original cases and results, disclose the cut in the UI, export and README, and rerun pytest for the retained scope. Record any remaining failures honestly. The cut does not waive matching, evidence, Decimal accuracy or protection against double-counting.
 

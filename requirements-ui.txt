@@ -1,2 +1,4 @@
 -r requirements-engine.txt
 streamlit==1.68.0
+openai==3.71.0
+jsonschema==4.26.0

@@ -173,7 +173,7 @@ def test_numeric_sort_and_controls():
         assert row["Loaded"] == row["Used"] + row["Duplicate export"] + row["Quarantined"]
     assert f"₹{s['bank_total']:,.2f}" in text(at)
     assert "Unmatched entries 0" in text(at)
-    at.button[1].click().run()
+    next(b for b in at.button if b.label == "Clear results").click().run()
     assert not at.metric and not at.exception
 
 
@@ -200,3 +200,50 @@ def test_no_run_files(tmp_path, monkeypatch):
     run(upload(at, contents(GOLDEN)))
     assert at.metric[0].value == "₹25.00"
     assert (snapshot(ROOT), snapshot(tmp_path)) == before
+
+
+def test_offline_guidance_and_full_rows(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with patch("engine.explain._request") as request:
+        at = run(app())
+        assert "Rule-based" in text(at) and "AI unavailable" in text(at)
+        assert "Hypothesis" in text(at) and "What to check next" in text(at)
+        assert all(b.label != "Ask AI to explain" for b in at.button)
+        assert any(e.label == "Key fields · full source rows" for e in at.expander)
+        assert "E1 · orders.csv" in text(at) and "order_item_id = " in text(at)
+        assert sum(s.label == "Evidence for finding" for s in at.selectbox) == 1
+        request.assert_not_called()
+
+
+def test_explanation_click_cache_and_reset(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-sentinel")
+    monkeypatch.setenv("OPENAI_MODEL", "test-only")
+
+    def response(payload, schema):
+        p = schema["properties"]
+        h = p["hypotheses"]["items"]["properties"]
+        return json.dumps(dict(observations=payload["observations"],
+                               hypotheses=[{k: v["enum"][0] for k, v in h.items()}],
+                               recommended_checks=p["recommended_checks"]["items"]["enum"][:1],
+                               limitations=p["limitations"]["items"]["enum"]))
+
+    with patch("engine.explain._request", side_effect=response) as request:
+        at = run(app())
+        before = at.session_state["result"].to_json()
+        request.assert_not_called()
+        next(b for b in at.button if b.label == "Ask AI to explain").click().run()
+        assert "AI-assisted, validated" in text(at) and "Rule-based" in text(at)
+        at.selectbox[-1].select_index(1).run()
+        assert "AI-assisted" not in text(at)
+        request.side_effect = None
+        request.return_value = "bad JSON"
+        next(b for b in at.button if b.label == "Ask AI to explain").click().run()
+        assert "AI output rejected" in text(at) and "Rule-based" in text(at)
+        at.selectbox[-1].select_index(0).run()
+        assert "AI-assisted, validated" in text(at) and request.call_count == 2
+        assert len(at.session_state["explanations"]) == 2
+        assert at.session_state["result"].to_json() == before
+        run(at)
+        assert not at.session_state["explanations"] and request.call_count == 2
+        next(b for b in at.button if b.label == "Clear results").click().run()
+        assert "explanations" not in at.session_state and not at.exception

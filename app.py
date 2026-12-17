@@ -7,6 +7,7 @@ from pathlib import Path
 import streamlit as st
 
 import engine
+from engine import explain as ex
 from engine.core import WEEK
 from engine.inputs import BANK, CARD, LEDGER, ORDERS, money
 
@@ -30,7 +31,7 @@ def rupees(value):
 
 
 def clear_result():
-    for key in ("result", "errors", "failure", "rule", "state", "sort"):
+    for key in ("result", "errors", "failure", "rule", "state", "sort", "explanations"):
         st.session_state.pop(key, None)
 
 
@@ -191,7 +192,50 @@ def source_table(rows):
             "Record": st.column_config.TextColumn(width=185), "INR": st.column_config.TextColumn(width=95),
             "Source ID": st.column_config.TextColumn(width=105),
             "Return ID": st.column_config.TextColumn(width=105),
-            "Key fields": st.column_config.TextColumn(help="Double-click to inspect remaining fields.")})
+            "Key fields": st.column_config.TextColumn(help="Expand full source rows below the table.")})
+        with st.expander("Key fields · full source rows"):
+            for i, row in enumerate(rows, 1):
+                st.text(f"E{i} · {row['file']} · row {row['row']}")
+                st.code("\n".join(f"{k} = {v}" for k, v in row["fields"].items()),
+                        language=None, wrap_lines=True)
+
+
+def show_guidance(answer):
+    st.markdown(f"**{answer['source']}**")
+    st.text(answer["summary"])
+    for fact in answer.get("observations", []):
+        st.text(f"{fact['text']}  [{', '.join(fact['evidence_ids'])}]")
+    for h in answer["hypotheses"]:
+        st.text(f"• Hypothesis — {h['text']} Missing evidence — {h['missing_evidence']}")
+    st.markdown("**What to check next**")
+    for check in answer["recommended_checks"]:
+        st.text(f"• {check}")
+    for limit in answer["limitations"]:
+        st.text(limit)
+
+
+def explanation(finding):
+    st.subheader("Explanation", anchor=False)
+    show_guidance(ex.rule_based(finding))
+    st.caption("AI explains verified findings. It does not detect or calculate.")
+    if not ex.configured():
+        st.caption("AI unavailable · Local API key or model is missing.")
+        return
+    if finding["evidence_state"] != "SUPPORTED":
+        st.caption("AI unavailable · Evidence is incomplete.")
+        return
+    cache = st.session_state.setdefault("explanations", {})
+    key = ex.cache_key(finding)
+    if key not in cache and st.button("Ask AI to explain", key=f"ask_{key[1]}",
+                                      help="Send only this candidate’s masked facts and amounts to OpenAI."):
+        with st.spinner("Checking the explanation against the evidence…"):
+            cache[key] = ex.explain(finding)
+    if key in cache:
+        answer = cache[key]
+        if "status" in answer:
+            st.caption(f"{answer['status']} · {answer['reason']}")
+        else:
+            show_guidance(answer)
 
 
 def evidence(finding, result):
@@ -217,7 +261,7 @@ def evidence(finding, result):
                 f"Delivered {order['delivery_date']} → eligible {item['eligibility_date']} → due {item['deadline']}",
                 language=None, wrap_lines=True)
         q = finding["absence_query"]
-        st.caption("Absence query · end date excluded")
+        st.caption("Q · Absence query · end date excluded")
         st.text(f"{q['file']}  ·  order_item_id = {q['filter']['order_item_id']}  ·  entry_type = "
                 f"{q['filter']['entry_type']}  ·  [{q['coverage'][0]}, {q['coverage'][1]})  ·  "
                 f"{q['matches']} matches")
@@ -244,6 +288,7 @@ def evidence(finding, result):
         st.code(f"{calculation}\n{comparison}", language=None, wrap_lines=True)
     st.caption("Source rows · CSV header is row 1")
     source_table(rows)
+    explanation(finding.to_dict())
 
 
 def finding_browser(result):
@@ -274,24 +319,10 @@ def finding_browser(result):
         view[col] = view[col].map(number)
     st.caption(f"Showing {len(ids)} of {len(result.findings)} candidates · INR · "
                "Expected and actual are item nets for the comparison. A dash means unknown.")
-    # A different set of options needs a fresh browser selection as well as a new row index.
-    scope = f"{rule}_{state}_{sort}"
-    picker_key = f"picked_{scope}"
-    selected = st.session_state.get(picker_key)
-    current = ids.index(selected) if selected in ids else 0
-    table_key = f"table_{scope}_{current}"
-
-    def choose_row():
-        selection = st.session_state[table_key]["selection"]["rows"]
-        if selection:
-            st.session_state[picker_key] = ids[selection[0]]
-
-    st.dataframe(view, hide_index=True, height=min(285, len(view) * 35 + 40),
-                 key=table_key, on_select=choose_row, selection_mode="single-row",
-                 selection_default={"selection": {"rows": [current]}})
+    st.dataframe(view, hide_index=True, height=min(285, len(view) * 35 + 40))
     with st.container(border=True):
-        picked = st.selectbox("Evidence for finding", ids, key=picker_key,
-                              help="Select a row above or choose a finding ID here.")
+        picked = st.selectbox("Evidence for finding", ids, key=f"picked_{rule}_{state}_{sort}",
+                              help="Choose the finding ID to inspect its evidence and explanation.")
         evidence(rows[rows.finding_id == picked].iloc[0], result)
 
 

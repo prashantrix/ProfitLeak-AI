@@ -16,7 +16,8 @@ python -m venv .venv
 
 Open [the local app](http://127.0.0.1:8501), keep **Demo dataset (SYNTHETIC)**
 selected and press **Run reconciliation**. Use the rule and evidence filters,
-then select a row or choose an ID in **Evidence for finding**. Use **Sort by**
+then choose an ID in **Evidence for finding**. Expand **Key fields · full source rows**
+to read every field without horizontal scrolling. Use **Sort by**
 for exact numeric ordering. A dash means the amount is unknown.
 
 **Upload my files** accepts four synthetic UTF-8 CSVs, up to 20 MiB each.
@@ -33,6 +34,41 @@ decimals. Changes clear previous results. Uploads are processed in memory and
 the widgets reset after each run attempt. Reattach the four files to rerun.
 Results stay in the current Streamlit session. Use **Clear results** when done.
 Keep this single-user demo local and use fictional data only.
+
+## Configure optional explanations locally
+
+Every finding has a **Rule-based** explanation with amounts from the engine,
+possible causes and checks you can do offline. To enable **Ask AI to explain**,
+choose a model that supports [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
+In PowerShell 7, set both variables in the same terminal before starting the app.
+
+```powershell
+$env:OPENAI_API_KEY = Read-Host "OpenAI API key" -MaskInput
+$env:OPENAI_MODEL = Read-Host "Model ID"
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Keep the key out of files, command history and Git. Close the terminal when done.
+Missing either variable leaves the app offline. A click sends OpenAI a random
+alias, the rule, selected numeric fields and fixed observations with local
+evidence labels. Raw rows, business IDs, references and uploaded prose stay
+local. Use synthetic data only. API usage may incur charges.
+
+The model prioritizes approved hypotheses and checks. The app validates the
+response against the evidence before showing **AI-assisted, validated**.
+Validation checks wording and citations. A hypothesis still needs human review.
+The request has a 20-second SDK timeout and retries are disabled. An invalid
+response or provider failure leaves the rule-based guidance visible. Each
+result stays in session memory for that finding and evidence until the run clears.
+
+The test suite uses mocks by default. For a single optional synthetic request
+with both variables set, install pytest in the same environment and run
+
+```powershell
+$env:PROFITLEAK_LIVE = "1"
+.\.venv\Scripts\python.exe -m pytest tests/test_explain.py::test_live_synthetic -q
+Remove-Item Env:PROFITLEAK_LIVE
+```
 
 Run the UI tests with `python -B -m pytest tests/test_app.py -q` in that environment.
 

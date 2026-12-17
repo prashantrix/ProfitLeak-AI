@@ -19,10 +19,12 @@
 | Exact export regression and 10,000-order variance | [Benchmark](../scripts/benchmark_engine.py) | D04 | test_complete_export_bytes and five fresh processes | [Measurements](evidence/D04.md) | PASS |
 | Four CSVs, validation, safe failures and in-memory session lifecycle | [Streamlit app](../app.py) | D05 | test_incomplete_corrupt_and_no_stale_result, test_engine_failure_is_safe, test_no_run_files, test_valid_zero_findings_and_new_upload | [UI checks](evidence/D05.md) | PASS |
 | Candidate totals, controls, sort, evidence, absence query and excluded debits | [AppTest suite](../tests/test_app.py) | D05 | test_demo_exact_totals_and_explicit_run, test_evidence, test_numeric_sort_and_controls, test_unverified_debit_rows, test_settings_and_filters | [Results and screenshots](evidence/D05.md) | PASS |
+| Three offline templates, verified references, protected amounts and unchanged exports | [Explanations](../engine/explain.py) | D06 | test_every_finding_offline_and_assisted_preserve_engine, test_complete_export_bytes | [Integrity checks](evidence/D06.md) | PASS |
+| Minimal payload, strict validation, missing configuration, timeout and safe rejection | [Provider tests](../tests/test_explain.py) | D06 | test_minimized_request_and_sdk_options, test_missing_config, test_reject, test_safe_failure, test_incomplete_evidence_stays_offline | [Mock results](evidence/D06.md) | PASS |
+| Single selector, expanded fields, explicit request, session cache and reset | [Streamlit](../app.py) | D06 | test_offline_guidance_and_full_rows, test_explanation_click_cache_and_reset | [AppTest](evidence/D06.md) | PASS |
+| Optional live synthetic request | [Local configuration](../README.md#configure-optional-explanations-locally) | D06 | test_live_synthetic | [No key or model configured](evidence/D06.md) | UNVERIFIED |
 
-The owner assigned D03 to the remaining engine scope in the original D02 schedule.
-All three rules met the golden condition before December 20. The owner assigned
-the Streamlit interface and evidence review to D05.
+All three rules met the golden condition before December 20.
 
 ## Historical traceability
 
