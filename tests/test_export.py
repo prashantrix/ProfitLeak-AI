@@ -171,16 +171,29 @@ def test_uploaded_text_unmatched_entry_and_missing_credit():
     assert row["bank"].value is None and row["status"].value == "UNMATCHED"
 
 
-def test_large_decimal_numeric_xml():
-    # Excel readers can round past 15 significant digits. Test the underlying numeric token.
-    def alter(files):
-        files[ORDERS] = files[ORDERS].replace(b"200.00,INR", b"999999999999999.99,INR", 1)
+def test_excel_precision_boundary():
+    def proceeds(amount):
+        def alter(files):
+            files[ORDERS] = files[ORDERS].replace(b"200.00,INR", amount + b",INR", 1)
+        return run(GOLDEN, alter)
 
-    raw = export.build_report(run(GOLDEN, alter), **OPTIONS)
-    with ZipFile(BytesIO(raw)) as package:
-        root = ElementTree.fromstring(package.read("xl/worksheets/sheet3.xml"))
-        assert any(c.get("t") == "n" and c.findtext("{*}v") == "999999999999999.99"
-                   for c in root.iterfind(".//{*}c"))
+    safe = proceeds(b"9999999999999.99")
+    book = reopen(safe)
+    assert_money(records(book["Evidence"])[0]["item_proceeds"], Decimal("9999999999999.99"))
+    assert_money(book["Summary"]["B6"], safe.summary["unpaid_exposure_pending_review"])
+    for amount in (b"99999999999999.99", b"999999999999999.99"):
+        with patch("engine.export.Workbook") as workbook, pytest.raises(export.ExportLimit, match="15 significant"):
+            export.build_report(proceeds(amount), **OPTIONS)
+        workbook.assert_not_called()
+
+
+def test_unsafe_aggregate_blocks_export():
+    def alter(files):
+        files[BANK] = files[BANK].replace(b"300.00", b"900000000000000.00", 1)
+
+    result = run(GOLDEN, alter)
+    with pytest.raises(export.ExportLimit, match="Control totals.*bank"):
+        reopen(result)
 
 
 def test_wrong_evidence_hash_cannot_supply_guidance():

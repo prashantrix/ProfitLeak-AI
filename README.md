@@ -88,8 +88,9 @@ The report includes the full run, even when the table is filtered.
 
 REC-002 and REC-006 deltas make up overcharges. REC-001 contributes expected net
 to unpaid exposure pending review. Unknown amounts remain blank. Amounts are
-numeric values with two displayed decimals. Spreadsheet readers can round
-values beyond 15 significant digits. Use the original evidence for those amounts.
+numeric values with two displayed decimals. If an amount or total exceeds
+15 significant digits or 15 integer digits, the app blocks the download
+and keeps the reconciliation available for review.
 
 Only validated explanations already available for the same finding and evidence
 in this session appear as **AI-assisted, validated**. All others use **Rule-based**

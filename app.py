@@ -32,7 +32,7 @@ def rupees(value):
 
 
 def clear_result():
-    for key in ("result", "errors", "failure", "rule", "state", "sort", "explanations", "run_date"):
+    for key in ("result", "errors", "failure", "rule", "state", "sort", "explanations", "run_date", "export_error"):
         st.session_state.pop(key, None)
 
 
@@ -90,6 +90,10 @@ def run(demo, uploads, defaults, options):
         progress.progress(100, text="Reconciliation complete")
         st.session_state.result = result
         st.session_state.run_date = date.today().isoformat()
+        try:
+            export.preflight(result, demo=demo, run_date=st.session_state.run_date)
+        except export.ExportLimit as exc:
+            st.session_state.export_error = str(exc)
     except engine.CSVValidationError as exc:
         st.session_state.errors = exc.messages
     except Exception:
@@ -336,13 +340,16 @@ def results(result, demo):
     # Streamlit executes the download callable on a separate thread. Capture this run now.
     run_date = st.session_state.run_date
     explanations = dict(st.session_state.get("explanations", {}))
-    download.download_button(
-        "Download Excel report",
-        data=lambda: export.build_report(result, run_date=run_date, demo=demo, explanations=explanations),
-        file_name="ProfitLeak-report.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        on_click="ignore", icon=":material/download:",
-    )
+    if "export_error" in st.session_state:
+        download.warning(st.session_state.export_error)
+    else:
+        download.download_button(
+            "Download Excel report",
+            data=lambda: export.build_report(result, run_date=run_date, demo=demo, explanations=explanations),
+            file_name="ProfitLeak-report.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            on_click="ignore", icon=":material/download:",
+        )
     unresolved = result.summary["unverified_returns"]
     with st.expander(f"UNVERIFIED_RETURN · {len(unresolved)} cases excluded from totals",
                      expanded=bool(unresolved)):

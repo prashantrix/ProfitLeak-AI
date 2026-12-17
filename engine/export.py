@@ -172,29 +172,54 @@ def _controls(s, items):
         yield "Item", "none"
 
 
-def build_report(result, *, demo, run_date, explanations=None):
-    """Return XLSX bytes. Metadata and validated answers come from the current UI session."""
+class ExportLimit(ValueError):
+    """A safe, user-facing reason why this run cannot be represented in Excel."""
+
+
+def _sheets(result, demo, run_date, explanations):
     s = result.summary
     findings = result.findings.to_dict("records")
-    book = Workbook()
-    book.remove(book.active)
-    _sheet(book, "Summary", ("Metric", "Value", "REC-002", "REC-006"), _summary(s, demo, run_date),
+    yield ("Summary", ("Metric", "Value", "REC-002", "REC-006"), _summary(s, demo, run_date),
            {"Metric": 36, "Value": 68})
-    _sheet(book, "Findings",
+    yield ("Findings",
            ("finding_id", "rule", "RULES_VERSION", "order_item_id", "expected", "actual", "delta",
             "evidence_state", "explanation_source", "explanation", "review_checks", "absence_query",
             "component", "return_id"), _findings(findings, explanations),
            {"finding_id": 38, "explanation_source": 25, "explanation": 72, "review_checks": 50,
             "absence_query": 48, "component": 24})
-    _sheet(book, "Evidence", ("finding_id", "file", "csv_row", "record_type", "evidence_id", *SOURCE_FIELDS),
+    yield ("Evidence", ("finding_id", "file", "csv_row", "record_type", "evidence_id", *SOURCE_FIELDS),
            _evidence(findings), {"finding_id": 38, "file": 24, "record_type": 24, "entry_type": 24})
-    _sheet(book, "Unverified returns", ("classification", "file", "csv_row", *COLUMNS[LEDGER].split()),
+    yield ("Unverified returns", ("classification", "file", "csv_row", *COLUMNS[LEDGER].split()),
            _unverified(s), {"classification": 26, "file": 24, "entry_type": 24})
-    _sheet(book, "Control totals",
+    yield ("Control totals",
            ("section", "file_or_id", "loaded", "used", "duplicate_export", "quarantined",
             "ledger", "bank", "status", "transactions", "expected", "actual", "delta", "entry_id"),
            _controls(s, result.items),
            {"section": 22, "file_or_id": 30, "transactions": 36})
+
+
+def preflight(result, *, demo, run_date, explanations=None):
+    """Validate the same projected rows used by the writer, before creating any cells."""
+    for title, headers, rows, _ in _sheets(result, demo, run_date, explanations):
+        for row in rows:
+            for name, value in zip(headers, row):
+                if isinstance(value, Decimal):
+                    # Ignore insignificant trailing zeros, but cap the integer magnitude too.
+                    if (not value.is_finite() or value.adjusted() >= 15
+                            or any(value.as_tuple().digits[15:])):
+                        raise ExportLimit(
+                            f"Excel export blocked. {title} ({name}) exceeds Excel's 15 significant "
+                            "digit limit. Review the original amounts in the app."
+                        )
+
+
+def build_report(result, *, demo, run_date, explanations=None):
+    """Return XLSX bytes. Metadata and validated answers come from the current UI session."""
+    preflight(result, demo=demo, run_date=run_date, explanations=explanations)
+    book = Workbook()
+    book.remove(book.active)
+    for sheet in _sheets(result, demo, run_date, explanations):
+        _sheet(book, *sheet)
     with BytesIO() as output:
         with ZipFile(output, "w", ZIP_DEFLATED) as archive:
             _MemoryWriter(book, archive).write_data()

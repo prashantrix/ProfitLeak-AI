@@ -307,3 +307,16 @@ def test_deferred_download_and_session_guidance(monkeypatch):
         run(at)
         assert download()[selected]["explanation_source"] == "Rule-based"
         assert build.call_count == 3 and request.call_count == 2
+
+
+def test_unsafe_excel_amount_blocks_download_only():
+    files = contents(GOLDEN)
+    files[ORDERS] = files[ORDERS].replace(b"200.00,INR", b"999999999999999.99,INR", 1)
+    with patch.object(DeltaGenerator, "download_button") as button:
+        at = run(upload(app(), files))
+        assert at.metric and "Excel export blocked" in text(at) and "15 significant" in text(at)
+        button.assert_not_called()
+        at.radio(key="source").set_value("Demo dataset (SYNTHETIC)").run()
+        run(at)
+        assert "Excel export blocked" not in text(at)
+        button.assert_called_once()
