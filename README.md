@@ -100,6 +100,39 @@ Remove-Item Env:PROFITLEAK_LIVE
 
 Run the UI tests with `python -B -m pytest tests/test_app.py -q` in that environment.
 
+## Download an Excel report
+
+Run reconciliation, then select **Download Excel report**. The app builds
+`ProfitLeak-report.xlsx` in memory on click. Your browser handles saving the file.
+The report includes the full run, even when the table is filtered.
+
+| Sheet | What to review |
+| --- | --- |
+| Summary | Run date, coverage, rule version, rate card hash, input counts, candidate totals and limitations |
+| Findings | Amounts in INR, explanations, review checks and any absence query |
+| Evidence | Finding and evidence IDs, source files and CSV row numbers. Follow source_line to the Evidence row with the shared fields. |
+| Unverified returns | Excluded cases with signed debits, offsets and the reason for exclusion |
+| Control totals | Input counts, unmatched entries, payouts, bank credits, item status, amounts and entry links |
+
+REC-002 and REC-006 deltas make up overcharges. REC-001 contributes expected net
+to unpaid exposure pending review. Unknown amounts remain blank. Amounts are
+numeric values with two displayed decimals. If an amount or total exceeds
+15 significant digits or 15 integer digits, the app blocks the download
+and keeps the reconciliation available for review.
+
+Return links cover the order and that event’s refund and deduction rows.
+The app checks each worksheet against the 1,048,576-row limit including the header
+before creating any cells. Oversized reports are blocked.
+
+Only validated explanations already available for the same finding and evidence
+in this session appear as **AI-assisted, validated**. All others use **Rule-based**
+guidance. Downloading makes no AI request. Formula-like prefixes are neutralized and text stays literal.
+To recover the original text, remove one leading apostrophe if present.
+Then read left to right, taking each doubled backslash as one literal
+backslash and each remaining backslash followed by u and four hexadecimal
+digits as a control character. The export blocks fields longer than 32,767
+characters after escaping.
+
 ## Known limitations
 
 - Synthetic data only. The single fictional SynthMart India format has no real marketplace validation.

@@ -12,7 +12,7 @@ AGENTS.md v2.1 replaces the historical gates below. Use the D-series tasks for c
 | D04 Input robustness and benchmark variance | D03 engine | PASS | [Perturbations, four export hashes and five benchmark samples](evidence/D04.md) |
 | D05 Streamlit UI and evidence viewer | D04 validation | PASS | [120 tests, browser checks and screenshots](evidence/D05.md) |
 | D06 Explanations and offline fallback | D05 | PASS | [144 passed, 1 conditional live test skipped](evidence/D06.md) · Dec 24–25 |
-| D07 Excel export | D06 | PASS | [Separate export branch](https://github.com/prashantrix/ProfitLeak-AI/blob/cfdfad42fbf275e06d7a766bf86f21e55c652eda/docs/evidence/D07.md) · unmerged |
+| D07 Excel export | D06 | PASS | [160 passed, 1 conditional live test skipped](evidence/D07.md) · Dec 24–25 |
 | D08 Owner-approved readiness brief (script only) | D07 verified separately | PASS | [Clean-room checks and review package](evidence/D08.md) · Dec 26 |
 | D09 Buffer | D08 | NOT_STARTED | Dec 27 |
 | D10 Submit | D09 and explicit submission approval | NOT_STARTED | Dec 28 |
@@ -23,9 +23,12 @@ AGENTS.md v2.1 replaces the historical gates below. Use the D-series tasks for c
 
 ### Sprint notes
 
+D07 adds [in-memory Excel downloads](../README.md#download-an-excel-report) for the current run.
+Reopened golden and demo amounts matched the engine. All four export hashes stayed unchanged.
+
 D08 follows the owner's submission-readiness brief. [PR #1](https://github.com/prashantrix/ProfitLeak-AI/pull/1)
-is a draft for owner review. The private repository, pending owner entries in the
-[evidence pack](CODEX_EVIDENCE.md) and unmerged export branch are disclosed.
+was reviewed and merged. The private repository, pending owner entries in the
+[evidence pack](CODEX_EVIDENCE.md) are disclosed.
 D08 PASS covers the owner-approved readiness brief and [timed script](DEMO_SCRIPT.md).
 The recorded demo video listed in [AGENTS.md §12, D08](../AGENTS.md#12-ordered-execution-backlog-one-task-per-authorization)
 remains **OPEN**. No public release or submission is claimed.

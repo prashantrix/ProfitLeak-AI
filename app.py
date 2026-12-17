@@ -8,6 +8,7 @@ import streamlit as st
 
 import engine
 from engine import explain as ex
+from engine import export
 from engine.core import WEEK
 from engine.inputs import BANK, CARD, LEDGER, ORDERS, money
 
@@ -31,7 +32,7 @@ def rupees(value):
 
 
 def clear_result():
-    for key in ("result", "errors", "failure", "rule", "state", "sort", "explanations"):
+    for key in ("result", "errors", "failure", "rule", "state", "sort", "explanations", "run_date", "export_error"):
         st.session_state.pop(key, None)
 
 
@@ -88,6 +89,11 @@ def run(demo, uploads, defaults, options):
         result = engine.reconcile(files, manifest)
         progress.progress(100, text="Reconciliation complete")
         st.session_state.result = result
+        st.session_state.run_date = date.today().isoformat()
+        try:
+            export.preflight(result, demo=demo, run_date=st.session_state.run_date)
+        except export.ExportLimit as exc:
+            st.session_state.export_error = str(exc)
     except engine.CSVValidationError as exc:
         st.session_state.errors = exc.messages
     except Exception:
@@ -334,10 +340,24 @@ def finding_browser(result):
         evidence(rows[rows.finding_id == picked].iloc[0], result)
 
 
-def results(result):
+def results(result, demo):
     headline(result)
+    download = st.container()
     controls(result.summary)
     finding_browser(result)
+    # Streamlit executes the download callable on a separate thread. Capture this run now.
+    run_date = st.session_state.run_date
+    explanations = dict(st.session_state.get("explanations", {}))
+    if "export_error" in st.session_state:
+        download.warning(st.session_state.export_error)
+    else:
+        download.download_button(
+            "Download Excel report",
+            data=lambda: export.build_report(result, run_date=run_date, demo=demo, explanations=explanations),
+            file_name="ProfitLeak-report.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            on_click="ignore", icon=":material/download:",
+        )
     unresolved = result.summary["unverified_returns"]
     with st.expander(f"UNVERIFIED_RETURN · {len(unresolved)} cases excluded from totals",
                      expanded=bool(unresolved)):
@@ -398,7 +418,7 @@ def main():
     elif st.session_state.get("failure"):
         st.error(FAILURE)
     elif "result" in st.session_state:
-        results(st.session_state.result)
+        results(st.session_state.result, demo)
     elif not ready:
         st.info("Upload all four CSV files in the sidebar to enable reconciliation.")
     else:
@@ -408,8 +428,7 @@ def main():
             column.markdown(f"**{label}**")
     st.divider()
     st.markdown("**What this does not prove**")
-    st.caption("Findings are candidates for human review. No dispute is sent. Real marketplace rules "
-               "are unverified. The results do not establish a loss or a payment.")
+    st.caption(export.LIMITATIONS)
 
 
 if __name__ == "__main__":
