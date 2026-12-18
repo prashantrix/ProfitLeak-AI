@@ -1,6 +1,8 @@
 # ProfitLeak AI — Master AI Development Specification
 
-**Version 2.1 · Owner-approved revision 17 December 2026 · Submission deadline 28 December 2026**
+**Version 2.2 · Owner-approved revision 18 December 2026 · Submission deadline 28 December 2026**
+
+v2.2 · [ADR-0008](docs/decisions/0008-no-duckdb-pandas-decimal.md) records in-memory reconciliation with pandas and Python Decimal.
 
 **Find it. Investigate it. Recover it.** Build a single-user hackathon demo that explains discrepancies between synthetic INR orders, settlement entries and bank transactions. A user must be able to follow each finding back to the records and arithmetic that produced it.
 
@@ -29,13 +31,13 @@ Use [ADR-0001](docs/decisions/0001-synthetic-mvp.md) for the synthetic INR choic
 | --- | --- |
 | Python and Streamlit | One local application with uploads, explicit run action, synchronous progress, results, evidence, explanations and download |
 | pandas | Parse and transform records while preserving source text, identifiers and signs |
-| DuckDB | One temporary file for a single user's run, with exact numeric types for money and scoped working tables for joins |
+| Run storage | Process uploads in memory without creating a database file |
 | Python Decimal | Financial calculations from decimal strings, explicit precision and rounding |
 | OpenAI SDK | Optional explanation of verified findings only |
 | OpenPyXL | XLSX handling and Excel report creation |
 | pytest | Local repeatable checks against independent controls |
 
-Use [single-user storage](docs/decisions/0002-single-user-duckdb.md), [account-free access](docs/decisions/0003-account-free-access.md), [transient files](docs/decisions/0004-transient-uploads.md), [synchronous processing](docs/decisions/0005-synchronous-processing.md) and [versioned rules](docs/decisions/0006-versioned-financial-rules.md). Keep processing and financial logic callable independently of Streamlit and the model. No React, SQL Server, Alembic, separate backend, worker or queue is required.
+Use [in-memory processing](docs/decisions/0008-no-duckdb-pandas-decimal.md), [account-free access](docs/decisions/0003-account-free-access.md), [transient files](docs/decisions/0004-transient-uploads.md), [synchronous processing](docs/decisions/0005-synchronous-processing.md) and [versioned rules](docs/decisions/0006-versioned-financial-rules.md). Keep processing and financial logic callable independently of Streamlit and the model. No React, SQL Server, Alembic, separate backend, worker or queue is required.
 
 ## 4. Inputs and golden truth
 
@@ -50,11 +52,11 @@ Require all three input types. Bound file sizes, rows, columns and archive expan
 
 Show parsed, accepted and rejected row counts with reasons. Accepted plus rejected must equal parsed rows. Count normalized entries separately. Flag incomplete coverage and withhold unsupported conclusions. Preserve missing values as unknown. Do not turn null into zero.
 
-Use memory or a private temporary directory outside the repository and synced folders. Close DuckDB and release upload buffers, temporary files and side files on success, error or interruption. Keep only the current results and minimum supporting evidence in session memory for viewing, explanations and downloads. Clear stale results on replacement, reset or session end. No persistent caches, uploaded data, report files or databases by default. User-initiated downloads are explicit exports.
+Process uploads in memory. Keep any temporary files in a private directory outside the repository and synced folders. Release upload buffers and remove any temporary files on success, error or interruption. Keep only the current results and minimum supporting evidence in session memory for viewing, explanations and downloads. Clear stale results on replacement, reset or session end. No persistent caches, uploaded data, report files or databases by default. User-initiated downloads are explicit exports.
 
 ## 6. Financial integrity
 
-- Use `Decimal` from strings and exact DuckDB decimal values. Never use binary float for monetary calculations. Preserve signed ledger and bank movements. Add negative deductions once. Define currency rounding points, tolerance and cutoff semantics explicitly.
+- Use Python `Decimal` from strings for money. Round commission to two decimal places with `ROUND_HALF_UP`. Never use binary float for monetary calculations. Preserve signed ledger and bank movements. Add negative deductions once. Define currency rounding points, tolerance and cutoff semantics explicitly.
 - Pin `RULES_VERSION`, the fee rate card identity and effective interval, input identities, coverage and cutoff for each run. Store `RULES_VERSION` on **every finding**, including findings without a fee calculation. Carry it into the evidence view and Excel export.
 - Select an independent synthetic rate using documented applicability and effective dates. Use inclusive start and exclusive end. Record the rate card row and inputs used. Missing, overlapping or unsupported rules leave affected expectations unknown. Never use an observed charge as its own independent justification.
 - Match order items to signed ledger entries using trusted identifiers. Aggregate ledger postings by payout and reconcile bank movements separately. Require explicit allocations for splits and combined receipts. Conserve amounts. Never auto-confirm a match from amount and date alone.
