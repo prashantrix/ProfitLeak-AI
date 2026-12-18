@@ -148,6 +148,12 @@ allowance flags the full ₹1.01. Unverified deductions appear separately for re
 REC-001 unpaid exposure remains pending review because a later credit may arrive.
 These synthetic results do not establish recovered cash or marketplace accuracy.
 
+## Roadmap
+
+Today the single-user Streamlit app processes uploads temporarily and uses no database.
+If real sellers validate demand, the next step is a FastAPI backend, Postgres and user accounts.
+None of these changes is implemented.
+
 ## Verification and license
 
 Run `python -B -m pytest -q -rs` with the virtual environment active for the full suite.
@@ -165,6 +171,6 @@ Use the [governance guide](docs/GOVERNANCE.md) for the baseline inventory, chang
 
 Read [AGENTS.md](AGENTS.md) for the specification and ordered backlog. Check [progress](docs/PROGRESS.md), [risks](docs/RISK_REGISTER.md) and [traceability](docs/TRACEABILITY_MATRIX.md) before starting a task.
 
-The backend, frontend and database folders reserve space for future work. Keep reviewed synthetic fixtures in `datasets/synthetic/`. Keep customer files and secrets outside this workspace, including synced folders. Git exclusions do not prevent cloud sync.
+Keep reviewed synthetic fixtures in `datasets/synthetic/`. Keep customer files and secrets outside this workspace, including synced folders. Git exclusions do not prevent cloud sync.
 
-The [initialization checks](docs/evidence/T00.1.md) use PowerShell and Git. No application dependencies or credentials are required.
+The [initialization checks](docs/evidence/T00.1.md) describe the original tree and use PowerShell and Git. No application dependencies or credentials are required.
