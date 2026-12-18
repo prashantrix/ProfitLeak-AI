@@ -33,7 +33,9 @@ separate question for review. No real seller data or recovery claim is involved.
 
 ## Models used
 
-[PASTE EXACT CODEX MODEL NAMES]
+Codex model gpt-6.3-astra, reasoning effort high.
+
+These settings were reported for the current session by Codex session metadata.
 
 ## Other tools used
 
