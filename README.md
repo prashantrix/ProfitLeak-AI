@@ -48,10 +48,43 @@ then choose an ID in **Evidence for finding**. Expand **Key fields · full sourc
 to read every field without horizontal scrolling. Use **Sort by**
 for exact numeric ordering. A dash means the amount is unknown.
 
-In default mode **Upload my files** accepts four synthetic UTF-8 CSVs, up to 20 MiB each.
-Use the [demo](datasets/synthetic/demo) as the format example for orders,
-settlements, bank transactions and the fee rate card. Check the
-[CSV policy](docs/DATA_DICTIONARY.md#current-synthetic-1-csv-loading-policy).
+## Use your own data
+
+Run the app locally with the default settings and choose **Upload my files**.
+Uploads are turned off on the public demo. Use fictional data only.
+
+Prepare four UTF-8 CSV files with amounts in INR only. Put the header on the
+first line and one record per line after it. Each file can contain up to
+100,000 data rows and must be at most 20 MiB, including the header.
+
+The files in [`datasets/synthetic/demo/`](datasets/synthetic/demo/) show the format.
+Copy the required headers below. Column order can vary. The app ignores extra columns.
+
+`orders.csv`
+
+```csv
+order_id,order_item_id,order_date,delivery_date,status,category,item_proceeds,currency
+```
+
+`settlements.csv`
+
+```csv
+entry_id,payout_id,settlement_date,order_item_id,entry_type,amount,currency,return_id
+```
+
+`bank_transactions.csv`
+
+```csv
+txn_id,txn_date,amount,currency,reference,narration
+```
+
+`fee_rate_card.csv`
+
+```csv
+category,effective_from,effective_to,commission_percent,shipping_fee
+```
+
+See the [CSV policy](docs/DATA_DICTIONARY.md#current-synthetic-1-csv-loading-policy) for field formats.
 Supply complete statements for the declared interval. The app cannot independently
 establish that a file contains every posting.
 
@@ -133,9 +166,12 @@ backslash and each remaining backslash followed by u and four hexadecimal
 digits as a control character. The export blocks fields longer than 32,767
 characters after escaping.
 
-## Known limitations
+## Limits
 
-- Synthetic data only. The single fictional SynthMart India format has no real marketplace validation.
+- Every result is a candidate for human review. Validation so far covers synthetic data only.
+- The app supports only the fixed SynthMart India format above. It cannot import Amazon, Flipkart or Meesho reports directly and has no column mapper.
+- Fee checks use the rate card you supply. The app uses the item category and delivery date to find the applicable commission percentage and shipping fee. It does not know real marketplace fee rules.
+- The engine runs in memory and is designed for small sellers. It rejects any file with more than 100,000 data rows.
 - Three rules run. REC-001 checks missing settlement, REC-002 checks commission and shipping charges, and REC-006 checks excess deductions for a verified return.
 - Payouts and bank credits match only by exact reference after trimming. Amounts and dates alone cannot establish a match.
 - AI explanations are optional. The offline engine and rule-based guidance work without a provider.
@@ -151,8 +187,12 @@ These synthetic results do not establish recovered cash or marketplace accuracy.
 ## Roadmap
 
 Today the single-user Streamlit app processes uploads temporarily and uses no database.
-If real sellers validate demand, the next step is a FastAPI backend, Postgres and user accounts.
-None of these changes is implemented.
+
+Future work only. None of these features is implemented.
+
+- A column mapper would match real marketplace report columns to the required headers above.
+- A larger-file engine would handle files with more than 100,000 data rows.
+- If sellers confirm demand, the app could add a FastAPI backend, Postgres and user accounts.
 
 ## Verification and license
 
