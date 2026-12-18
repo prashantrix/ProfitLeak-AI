@@ -4,15 +4,21 @@
 
 ## Inventory at T00.1
 
-On 2026-12-15, `main` and `develop` pointed to `d28f313`. The clean tree contained exactly 13 tracked files.
+On 2026-12-15, `main` and `develop` pointed to `d28f313`. The clean tree contained exactly 13 tracked files, including five directory markers removed later. The table lists the eight original documents and configuration files.
 
 | Area | Files | Verified scope |
 | --- | --- | --- |
 | Root | AGENTS.md, README.md, .gitignore, .env.example | Specification, navigation, exclusions and empty settings |
 | Records | docs/PROGRESS.md, docs/RISK_REGISTER.md, docs/TRACEABILITY_MATRIX.md, docs/evidence/T00.1.md | Initialization only |
-| Reserved directories | backend, frontend, database, datasets/synthetic, scripts | One .gitkeep each |
 
 The [recheck](evidence/T00.2.md) found no application, migrations, data fixtures, dependency manifests, CI, automated application tests or accepted ADRs. No marketplace support, financial result or security guarantee follows from initialization.
+
+## Current working directories
+
+| Area | Paths | Contents |
+| --- | --- | --- |
+| Application and tests | `app.py`, `engine/`, `tests/` | Streamlit interface, reconciliation logic and verification |
+| Synthetic data and tools | `datasets/synthetic/`, `scripts/` | Reviewed fixtures and scripts for generation, verification, evaluation and benchmarking |
 
 ## One task at a time
 
