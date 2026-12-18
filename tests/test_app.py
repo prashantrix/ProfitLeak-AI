@@ -50,6 +50,23 @@ def text(at):
                      for e in group)
 
 
+def test_plain_language_first_screen():
+    at = app()
+    assert not at.exception
+    assert any(h.value == "What this does" for h in at.subheader)
+    page = text(at)
+    assert "The demo data is fictional" in page and "possible underpayments" in page
+    for name in ("Missing payout (REC-001)", "Wrong fee charged (REC-002)",
+                 "Extra deduction on a return (REC-006)"):
+        assert name in page
+    assert "payout window has passed and no payment entry exists" in page
+    assert "Start here" in page and "Evidence for finding" in page
+    terms = next(e for e in at.expander if e.label == "Glossary")
+    for term in ("Settlement", "Ledger entry", "Bank credit", "Commission",
+                 "Delta", "Unpaid exposure", "Evidence"):
+        assert f"**{term}**" in text(terms)
+
+
 def test_demo_exact_totals_and_explicit_run():
     at = app()
     assert not at.metric and not at.exception
@@ -58,6 +75,8 @@ def test_demo_exact_totals_and_explicit_run():
     with patch("engine.reconcile", wraps=engine.reconcile) as calls:
         run(at)
         s = expected.summary
+        assert [m.label for m in at.metric] == [
+            "Possible overcharges", "Payouts not found yet", "Findings to review"]
         assert [m.value for m in at.metric] == [
             f"₹{s['overcharges']:,.2f}", f"₹{s['unpaid_exposure_pending_review']:,.2f}",
             str(len(expected.findings))]

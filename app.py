@@ -16,9 +16,14 @@ DEMO = Path(__file__).resolve().parent / "datasets/synthetic/demo"
 SOURCE = "Demo dataset (SYNTHETIC)"
 UPLOADS = {ORDERS: "Orders", LEDGER: "Settlements", BANK: "Bank transactions", CARD: "Fee rate card"}
 RULES = {
-    "REC-001": "Missing settlement",
-    "REC-002": "Fee overcharge",
-    "REC-006": "Excess return deduction",
+    "REC-001": "Missing payout",
+    "REC-002": "Wrong fee charged",
+    "REC-006": "Extra deduction on a return",
+}
+CHECKS = {
+    "REC-001": "The payout window has passed and no payment entry exists for the item in the report.",
+    "REC-002": "The marketplace charged more than expected for commission or shipping.",
+    "REC-006": "The marketplace took more than allowed for one returned item.",
 }
 FAILURE = "Reconciliation could not finish. Check the inputs and try again."
 
@@ -131,6 +136,38 @@ def sidebar(defaults, public):
     return demo, ready
 
 
+def rule_label(rule):
+    return f"{RULES[rule]} ({rule})" if rule in RULES else rule
+
+
+def introduction(demo):
+    with st.container(border=True):
+        st.subheader("What this does", anchor=False)
+        st.write("Online marketplaces deduct fees before paying sellers, and mistakes can happen. "
+                 "This tool compares orders, the marketplace’s settlement report and bank credits "
+                 "to flag possible underpayments. The demo data is fictional.")
+    for column, rule in zip(st.columns(3, border=True), RULES):
+        column.markdown(f"**{rule_label(rule)}**")
+        column.write(CHECKS[rule])
+    first = "the first **Missing payout** finding" if demo else "the first finding, if there is one"
+    st.info(f"**Start here**  \nSelect **Run reconciliation** in the sidebar. "
+            f"Under **Evidence for finding**, open {first}. "
+            "You’ll see the order, how the amount was calculated and which records were checked.")
+
+
+def glossary():
+    with st.expander("Glossary"):
+        st.markdown(
+            "**Settlement** — What the marketplace pays the seller after fees and other adjustments.  \n"
+            "**Ledger entry** — One line in the report showing money added or taken away.  \n"
+            "**Bank credit** — Money paid into the seller’s bank account.  \n"
+            "**Commission** — The fee the marketplace takes for a sale.  \n"
+            "**Delta** — The difference between the expected and recorded amounts.  \n"
+            "**Unpaid exposure** — Expected payouts missing from the report that may still arrive.  \n"
+            "**Evidence** — The records, calculations and searches behind a finding."
+        )
+
+
 def headline(result):
     s = result.summary
     fees = s["overcharges_by_rule"]
@@ -142,13 +179,13 @@ def headline(result):
     with st.container(key="summary"):
         left, middle, right = st.columns(3, border=True)
     with left:
-        st.metric("Potential overcharges", rupees(s["overcharges"]))
+        st.metric("Possible overcharges", rupees(s["overcharges"]))
         st.caption(f"REC-002 {rupees(fees['REC-002'])}  ·  REC-006 {rupees(fees['REC-006'])}")
     with middle:
-        st.metric("Unpaid exposure", rupees(s["unpaid_exposure_pending_review"]))
+        st.metric("Payouts not found yet", rupees(s["unpaid_exposure_pending_review"]))
         st.caption("REC-001 · pending review, may be paid later")
     with right:
-        st.metric("Candidate findings", str(len(result.findings)))
+        st.metric("Findings to review", str(len(result.findings)))
         st.caption("  ·  ".join(f"{r} ({counts[r]})" for r in RULES))
     if (s["absence_check_incomplete"] or s["unmatched_entry_ids"]
             or any(c["quarantined"] for c in s["counts"].values())
@@ -259,7 +296,7 @@ def evidence(finding, result):
     order = next(r["fields"] for r in rows if r["file"] == ORDERS)
     st.text(f"{finding['finding_id']}   ·   RULES_VERSION {finding['RULES_VERSION']}   ·   "
             f"{finding['evidence_state']}")
-    st.subheader(RULES[rule], anchor=False)
+    st.subheader(rule_label(rule), anchor=False)
     if rule in ("REC-001", "REC-002"):
         card = next(r["fields"] for r in rows if r["file"] == CARD)
         proceeds, shipping = money(order["item_proceeds"]), money(card["shipping_fee"])
@@ -311,7 +348,7 @@ def finding_browser(result):
         st.info("No candidate findings for the supplied records and settings.")
         return
     left, middle, right = st.columns(3)
-    rule = left.selectbox("Rule", ["All rules", *RULES], key="rule")
+    rule = left.selectbox("Rule", ["All rules", *RULES], format_func=rule_label, key="rule")
     state = middle.selectbox("Evidence state", ["All states", "SUPPORTED", "PARTIAL", "INSUFFICIENT"],
                              key="state")
     sort = right.selectbox("Sort by", ["Finding ID", "Largest delta", "Highest expected", "Highest actual"],
@@ -422,10 +459,8 @@ def main():
     elif not ready:
         st.info("Upload all four CSV files in the sidebar to enable reconciliation.")
     else:
-        st.info("Your inputs are ready. Select Run reconciliation in the sidebar to review candidates.")
-        for column, (rule, label) in zip(st.columns(3, border=True), RULES.items()):
-            column.caption(rule)
-            column.markdown(f"**{label}**")
+        introduction(demo)
+    glossary()
     st.divider()
     st.markdown("**What this does not prove**")
     st.caption(export.LIMITATIONS)
