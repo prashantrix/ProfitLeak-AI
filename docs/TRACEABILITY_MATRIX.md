@@ -28,7 +28,7 @@
 | Deferred download and current-session explanation selection | [Streamlit](../app.py) | D07 | test_deferred_download_and_session_guidance, test_wrong_evidence_hash_cannot_supply_guidance | [AppTest](evidence/D07.md) | PASS |
 | Local and public demo modes, clear earlier upload on switch | [App](../app.py) | D08 | test_demo_modes | [Clean-room results](evidence/D08.md) | PASS |
 | Python 3.11 CI and local regression | [ADR-0007](decisions/0007-submission-readiness.md) | D08 | Full suite on push and PR, local test_complete_export_bytes for four datasets | [Verification](evidence/D08.md) | PASS |
-| Hosted weekly regression | [GitHub workflow](../.github/workflows/weekly.yml) | D08 | Record a scheduled or manually dispatched GitHub run before marking PASS | [Review fixes](evidence/PR1.md) | UNVERIFIED |
+| Hosted weekly regression | [GitHub workflow](../.github/workflows/weekly.yml) | D08 | Manual dispatch on `main` at `4cbcbab` passed test_complete_export_bytes for golden, demo, heldout and heldout2 | [GitHub run 50025644778](https://github.com/prashantrix/ProfitLeak-AI/actions/runs/50025644778) | PASS |
 | Runnable setup, decision history and timed example | [Evidence pack](CODEX_EVIDENCE.md) | D08 | Fresh clone and public AppTest walkthrough | [Script](DEMO_SCRIPT.md) | PASS |
 
 All three rules met the golden condition before December 20.
