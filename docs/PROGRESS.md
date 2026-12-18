@@ -19,7 +19,7 @@ AGENTS.md v2.1 replaces the historical gates below. Use the D-series tasks for c
 
 ### Release backlog
 
-- [ ] point README links at the v1.0.0 tag at release time and smoke-test that archive
+- [ ] At release time, move the README source and ZIP links from `main` to the `v1.0.0` tag and smoke-test that archive.
 
 ### Sprint notes
 
@@ -27,8 +27,8 @@ D07 adds [in-memory Excel downloads](../README.md#download-an-excel-report) for 
 Reopened golden and demo amounts matched the engine. All four export hashes stayed unchanged.
 
 D08 follows the owner's submission-readiness brief. [PR #1](https://github.com/prashantrix/ProfitLeak-AI/pull/1)
-was reviewed and merged. The private repository, pending owner entries in the
-[evidence pack](CODEX_EVIDENCE.md) are disclosed.
+was reviewed and merged. The repository remains private. The [evidence pack](CODEX_EVIDENCE.md)
+records the model and reasoning effort reported for the current session.
 D08 PASS covers the owner-approved readiness brief and [timed script](DEMO_SCRIPT.md).
 The recorded demo video listed in [AGENTS.md §12, D08](../AGENTS.md#12-ordered-execution-backlog-one-task-per-authorization)
 remains **OPEN**. No public release or submission is claimed.

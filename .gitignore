@@ -4,6 +4,7 @@
 !.env.example
 .envrc
 secrets/
+.streamlit/secrets.toml
 *.pem
 *.key
 *.pfx
@@ -15,12 +16,16 @@ private/
 uploads/
 quarantine/
 exports/
+output/
+outputs/
 backups/
 logs/
 *.log
 *.bak
 *.mdf
 *.ldf
+*.duckdb
+*.db
 *.csv
 *.xls*
 /datasets/*
@@ -35,9 +40,17 @@ logs/
 
 # Local tooling and builds
 .venv/
+.venv-d01/
+venv/
+env/
 __pycache__/
 *.pyc
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
 node_modules/
 dist/
 coverage/
+.coverage
+htmlcov/

@@ -6,8 +6,8 @@ ProfitLeak AI checks fictional INR orders against settlement entries and bank cr
 Pick a candidate, follow its source rows and verify the arithmetic.
 See the [Codex evidence pack](docs/CODEX_EVIDENCE.md) and [three-minute walkthrough](docs/DEMO_SCRIPT.md).
 
-Use Python 3.11. Extract the [runnable source ZIP](https://github.com/prashantrix/ProfitLeak-AI/archive/refs/heads/feature/submission-ready.zip)
-or clone the [review branch](https://github.com/prashantrix/ProfitLeak-AI/tree/feature/submission-ready).
+Use Python 3.11. Extract the [runnable source ZIP](https://github.com/prashantrix/ProfitLeak-AI/archive/refs/heads/main.zip)
+or clone the [main branch](https://github.com/prashantrix/ProfitLeak-AI/tree/main).
 Open the folder containing `app.py`. The third command checks both interface modes. No API key is required.
 
 ### PowerShell
